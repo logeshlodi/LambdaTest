@@ -8,13 +8,48 @@
 <body>
 <table>
 <tr><th>Test</th><th># Passed</th><th># Skipped</th><th># Retried</th><th># Failed</th><th>Time (ms)</th><th>Included Groups</th><th>Excluded Groups</th></tr>
-<tr><th colspan="8">Default suite</th></tr>
-<tr><td><a href="#t0">Default test</a></td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">15,830</td><td></td><td></td></tr>
+<tr><th colspan="8">Suite</th></tr>
+<tr><td><a href="#t0">WIN8TEST</a></td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">20,131</td><td></td><td></td></tr>
+<tr class="stripe"><td><a href="#t1">WIN7TEST</a></td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">20,316</td><td></td><td></td></tr>
+<tr><td><a href="#t2">MACTEST</a></td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">71,267</td><td></td><td></td></tr>
+<tr class="stripe"><td><a href="#t3">WIN10TEST</a></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num attn">1</td><td class="num">98,187</td><td></td><td></td></tr>
+<tr><th>Total</th><th class="num">3</th><th class="num">0</th><th class="num">0</th><th class="num attn">1</th><th class="num">209,901</th><th colspan="2"></th></tr>
 </table>
-<table id='summary'><thead><tr><th>Class</th><th>Method</th><th>Start</th><th>Time (ms)</th></tr></thead><tbody><tr><th colspan="4">Default suite</th></tr></tbody><tbody id="t0"><tr><th colspan="4">Default test &#8212; passed</th></tr><tr class="passedeven"><td rowspan="3">com.lambdatest.Lambdatest_playground</td><td><a href="#m0">TS01</a></td><td rowspan="1">1651470520144</td><td rowspan="1">9772</td></tr><tr class="passedeven"><td><a href="#m1">TS02</a></td><td rowspan="1">1651470529922</td><td rowspan="1">2441</td></tr><tr class="passedeven"><td><a href="#m2">TS03</a></td><td rowspan="1">1651470532365</td><td rowspan="1">3576</td></tr></tbody>
+<table id='summary'><thead><tr><th>Class</th><th>Method</th><th>Start</th><th>Time (ms)</th></tr></thead><tbody><tr><th colspan="4">Suite</th></tr></tbody><tbody id="t0"><tr><th colspan="4">WIN8TEST &#8212; passed</th></tr><tr class="passedeven"><td rowspan="1">com.lambdatest.Lambdatest_playground</td><td><a href="#m0">TS</a></td><td rowspan="1">1663392203090</td><td rowspan="1">3185</td></tr></tbody>
+<tbody id="t1"><tr><th colspan="4">WIN7TEST &#8212; failed (configuration methods)</th></tr><tr class="failedeven"><td rowspan="1">com.lambdatest.Lambdatest_playground</td><td><a href="#m1">tearDown</a></td><td rowspan="1">1663392209988</td><td rowspan="1">336</td></tr><tr><th colspan="4">WIN7TEST &#8212; passed</th></tr><tr class="passedeven"><td rowspan="1">com.lambdatest.Lambdatest_playground</td><td><a href="#m2">TS</a></td><td rowspan="1">1663392206036</td><td rowspan="1">3949</td></tr></tbody>
+<tbody id="t2"><tr><th colspan="4">MACTEST &#8212; passed</th></tr><tr class="passedeven"><td rowspan="1">com.lambdatest.Lambdatest_playground</td><td><a href="#m3">TS</a></td><td rowspan="1">1663392225392</td><td rowspan="1">33667</td></tr></tbody>
+<tbody id="t3"><tr><th colspan="4">WIN10TEST &#8212; failed</th></tr><tr class="failedeven"><td rowspan="1">com.lambdatest.Lambdatest_playground</td><td><a href="#m4">TS</a></td><td rowspan="1">1663392273222</td><td rowspan="1">12563</td></tr></tbody>
 </table>
-<h2>Default test</h2><h3 id="m0">com.lambdatest.Lambdatest_playground#TS01</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
-<h3 id="m1">com.lambdatest.Lambdatest_playground#TS02</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
-<h3 id="m2">com.lambdatest.Lambdatest_playground#TS03</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+<h2>WIN8TEST</h2><h3 id="m0">com.lambdatest.Lambdatest_playground#TS</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+<h2>WIN7TEST</h2><h3 id="m1">com.lambdatest.Lambdatest_playground#tearDown</h3><table class="result"><tr><th>Exception</th></tr><tr><td><div class="stacktrace">org.openqa.selenium.WebDriverException: Unable to find the session info for particular sessionId 97c487d2-e212-42f1-9383-6042554bf3cc, maybe session has quit already or timed out.
+Build info: version: &apos;4.0.0-beta-3&apos;, revision: &apos;5d108f9a67&apos;
+System info: host: &apos;DESKTOP-H369NVH&apos;, ip: &apos;169.254.176.49&apos;, os.name: &apos;Windows 10&apos;, os.arch: &apos;amd64&apos;, os.version: &apos;10.0&apos;, java.version: &apos;16&apos;
+Driver info: org.openqa.selenium.remote.RemoteWebDriver
+Command: [97c487d2-e212-42f1-9383-6042554bf3cc, executeScript {script=lambda-status=failed, args=[]}]
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 82.0, javascriptEnabled: true, moz:accessibilityChecks: false, moz:buildID: 20201014125134, moz:geckodriverVersion: 0.30.0, moz:headless: false, moz:processID: 3556, moz:profile: C:\Users\ltuser\AppData\Loc..., moz:shutdownTimeout: 60000, moz:useNonSpecCompliantPointerOrigin: false, moz:webdriverClick: true, pageLoadStrategy: normal, platform: WINDOWS, platformName: WINDOWS, platformVersion: 6.1, rotatable: false, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify}
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.createException(W3CHttpResponseCodec.java:198)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:131)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:52)
+	at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:184)
+	at org.openqa.selenium.remote.TracedCommandExecutor.execute(TracedCommandExecutor.java:39)
+	at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:619)
+	at org.openqa.selenium.remote.RemoteWebDriver.executeScript(RemoteWebDriver.java:553)
+	at com.lambdatest.Lambdatest_playground.tearDown(Lambdatest_playground.java:305)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:630)
+	at java.base/java.lang.Thread.run(Thread.java:831)
+... Removed 21 stack frames</div></td></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+<h3 id="m2">com.lambdatest.Lambdatest_playground#TS</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+<h2>MACTEST</h2><h3 id="m3">com.lambdatest.Lambdatest_playground#TS</h3><table class="result"><tr><th class="invisible"/></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+<h2>WIN10TEST</h2><h3 id="m4">com.lambdatest.Lambdatest_playground#TS</h3><table class="result"><tr><th>Exception</th></tr><tr><td><div class="stacktrace">java.lang.AssertionError: expected [100] but found [95]
+	at com.lambdatest.Lambdatest_playground.TS(Lambdatest_playground.java:117)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:630)
+	at java.base/java.lang.Thread.run(Thread.java:831)
+... Removed 24 stack frames</div></td></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
 </body>
 </html>

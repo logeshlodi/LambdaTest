@@ -1,19 +1,22 @@
 package com.lambdatest;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
 
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
-import org.testng.ITestContext;
-import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
 
 import com.page_objects.DragDropSliders;
@@ -23,102 +26,181 @@ import com.webdriver.manager.DriverManager;
 
 public class Lambdatest_playground {
 
-	private RemoteWebDriver driver;
-	private String Status = "failed";
+	public static RemoteWebDriver driver = null;
+	public String Status = "failed";
 
-	// @BeforeMethod
-	public void setup(Method m, ITestContext ctx) throws MalformedURLException {
-		String username = System.getenv("LT_USERNAME") == null ? "logesh.v" : System.getenv("LT_USERNAME");
-		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "ZjW1t5ZBdUxnzUa6mNkaJT9K29WphfNPrPYiTNGzFuDSmnItbL"
+	@Parameters({ "browser", "version", "platform" })
+	@BeforeClass
+	public void setup(String browser, String version, String platform) throws MalformedURLException {
+		String username = System.getenv("LT_USERNAME") == null ? "logesh0793.v" : System.getenv("LT_USERNAME");
+		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "WVFsp99w4Aty7gc5efrwIdHLuFAIA1SnNs86QiTUHm2awfSlQU"
 				: System.getenv("LT_ACCESS_KEY");
 		String hub = "@hub.lambdatest.com/wd/hub";
 
 		DesiredCapabilities capabilities = new DesiredCapabilities();
-		capabilities.setCapability("browserName", "Chrome");
-		capabilities.setCapability("browserVersion", "88.0");
+		capabilities.setCapability("browserName", browser );
+		capabilities.setCapability("browserVersion", version);
 		capabilities.setCapability("build", "Lambatest Selenium 101 Certificate");
-		capabilities.setCapability("name", "your test name");
-		capabilities.setCapability("platformName", "Windows 10");
-		capabilities.setCapability("name", m.getName() + this.getClass().getName());
-		capabilities.setCapability("plugin", "git-testng");
+		capabilities.setCapability("name", "Lambdatest Assignment Task");
+		capabilities.setCapability("platformName", platform);
+		//capabilities.setCapability("name", m.getName() + this.getClass().getName());
+		capabilities.setCapability("plugin", "java-testNG");
+		capabilities.setCapability("network", true);
+		capabilities.setCapability("visual", true);
+		capabilities.setCapability("video", true);
+		capabilities.setCapability("terminal", true);
+		capabilities.setCapability("console", true);
+		capabilities.setCapability("selenium_version", "4.0.0");
+		//capabilities.setCapability("tunnel", true);
+		//capabilities.setCapability("proxy", true);
 
-		String[] Tags = new String[] { "Feature", "Magicleap", "Severe" };
-		capabilities.setCapability("tags", Tags);
+		try {
+			driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
+		} catch (MalformedURLException e) {
+			System.out.println("Invalid grid URL");
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+		}
 
-		driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
 	}
 
-	// @BeforeMethod
-	public void setup1(Method m, ITestContext ctx) throws MalformedURLException {
-		String username = System.getenv("LT_USERNAME") == null ? "logesh.v" : System.getenv("LT_USERNAME");
-		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "ZjW1t5ZBdUxnzUa6mNkaJT9K29WphfNPrPYiTNGzFuDSmnItbL"
-				: System.getenv("LT_ACCESS_KEY");
-		String hub = "@hub.lambdatest.com/wd/hub";
 
-		DesiredCapabilities capabilities = new DesiredCapabilities();
-		capabilities.setCapability("browserName", "Edge");
-		capabilities.setCapability("browserVersion", "87.0");
-		capabilities.setCapability("build", "Lambatest Selenium 101 Certificate");
-		capabilities.setCapability("name", "your test name");
-		capabilities.setCapability("platformName", "macOS Sierra");
-		capabilities.setCapability("name", m.getName() + this.getClass().getName());
-		capabilities.setCapability("plugin", "git-testng");
+	@Test
+	public void TS() throws IOException {
+		try {
+			//TS01
+			//driver = new ChromeDriver();
+			driver.get("https://www.lambdatest.com/selenium-playground/");
 
-		String[] Tags = new String[] { "Feature", "Magicleap", "Severe" };
-		capabilities.setCapability("tags", Tags);
+			WebElement simpleForm = driver.findElement(By.linkText("Simple Form Demo"));
+			simpleForm.click();
 
-		driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
+			String message = "Welcome to LambdaTest";
+			WebElement messageText = driver.findElement(By.id("user-message"));
+			messageText.sendKeys(message);
+
+			WebElement messageButton = driver.findElement(By.xpath("//button[text()='Get Checked value']"));
+			messageButton.click();
+
+			WebElement messageVLD = driver.findElement(By.xpath("//label[text()='Your Message: ']/following::p"));
+			String messageValidation = messageVLD.getText();
+			Assert.assertEquals(message, messageValidation);
+
+			System.out.println("Text obtained is " + messageValidation);
+
+			if (messageValidation.contains(message)) {
+
+				System.out.println("Expected text is obtained");
+
+			} else {
+
+				System.out.println("Expected text is not obtained");
+
+			}
+
+			driver.navigate().back();
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+
+			//TS02
+			WebElement dragForm = driver.findElement(By.linkText("Drag & Drop Sliders"));
+			dragForm.click();
+
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+
+			Actions action = new Actions(driver);
+			WebElement dragSlider = driver.findElement(By.xpath("//input[@value='15']"));
+			action.dragAndDropBy(dragSlider, 118, 0).perform();
+
+			String output = "95";
+			WebElement dropSlider = driver.findElement(By.xpath("//input[@value='15']/following::output"));
+			String outputValidation = dropSlider.getText();
+			Assert.assertEquals(output, outputValidation);
+
+			System.out.println("Text obtained is " + outputValidation);
+
+			if (outputValidation.contains(output)) {
+
+				System.out.println("Expected text is obtained");
+
+			} else {
+
+				System.out.println("Expected text is not obtained");
+
+			}
+
+			driver.navigate().back();
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));	
+
+			//TS03
+			WebElement inputForm = driver.findElement(By.linkText("Input Form Submit"));
+			inputForm.click();
+
+			WebElement submitBtn = driver.findElement(By.xpath("//button[text()='Submit']"));
+			submitBtn.click();
+
+			WebElement name = driver.findElement(By.name("name"));
+			name.sendKeys("Logesh V");
+
+			WebElement email = driver.findElement(By.id("inputEmail4"));
+			email.sendKeys("logesh@test.com");
+
+			WebElement password = driver.findElement(By.id("inputPassword4"));
+			password.sendKeys("Test@123");
+
+			WebElement company = driver.findElement(By.id("company"));
+			company.sendKeys("Mindtree");
+
+			WebElement website= driver.findElement(By.id("websitename"));
+			website.sendKeys("www.google.co.in");
+
+
+			WebElement country= driver.findElement(By.name("country"));
+			Select select = new Select(country);
+			select.selectByVisibleText("United States");
+
+			WebElement city= driver.findElement(By.id("inputCity"));
+			city.sendKeys("Chennai");
+
+			WebElement address1= driver.findElement(By.id("inputAddress1"));
+			address1.sendKeys("OMR Rd");
+
+			WebElement address2= driver.findElement(By.id("inputAddress2"));
+			address2.sendKeys("Taramani");
+
+			WebElement state= driver.findElement(By.id("inputState"));
+			state.sendKeys("Tamil Nadu");
+
+			WebElement zipcode= driver.findElement(By.id("inputZip"));
+			zipcode.sendKeys("600113");
+
+			submitBtn.click();
+
+			String validation = "Thanks for contacting us, we will get back to you shortly.";
+			WebElement vldMessage= driver.findElement(By.xpath("//p[@class='success-msg hidden']"));
+			String validationMessage = vldMessage.getText();
+			Assert.assertEquals(validation, validationMessage);
+
+			System.out.println("Text obtained is " + validationMessage);
+
+			if (validationMessage.contains(validation)) {
+
+				System.out.println("Expected text is obtained");
+
+			} else {
+
+				System.out.println("Expected text is not obtained");
+
+			}
+
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+		}
 	}
 
-	// @BeforeMethod
-	public void setup2(Method m, ITestContext ctx) throws MalformedURLException {
-		String username = System.getenv("LT_USERNAME") == null ? "logesh.v" : System.getenv("LT_USERNAME");
-		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "ZjW1t5ZBdUxnzUa6mNkaJT9K29WphfNPrPYiTNGzFuDSmnItbL"
-				: System.getenv("LT_ACCESS_KEY");
-		String hub = "@hub.lambdatest.com/wd/hub";
-
-		DesiredCapabilities capabilities = new DesiredCapabilities();
-		capabilities.setCapability("browserName", "Firefox");
-		capabilities.setCapability("browserVersion", "82.0");
-		capabilities.setCapability("build", "Lambatest Selenium 101 Certificate");
-		capabilities.setCapability("name", "your test name");
-		capabilities.setCapability("platformName", "Windows 7");
-		capabilities.setCapability("name", m.getName() + this.getClass().getName());
-		capabilities.setCapability("plugin", "git-testng");
-
-		String[] Tags = new String[] { "Feature", "Magicleap", "Severe" };
-		capabilities.setCapability("tags", Tags);
-
-		driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
-	}
-
-	// @BeforeMethod
-	public void setup4(Method m, ITestContext ctx) throws MalformedURLException {
-		String username = System.getenv("LT_USERNAME") == null ? "logesh.v" : System.getenv("LT_USERNAME");
-		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "ZjW1t5ZBdUxnzUa6mNkaJT9K29WphfNPrPYiTNGzFuDSmnItbL"
-				: System.getenv("LT_ACCESS_KEY");
-		String hub = "@hub.lambdatest.com/wd/hub";
-
-		DesiredCapabilities capabilities = new DesiredCapabilities();
-		capabilities.setCapability("build", "Lambatest Selenium 101 Certificate");
-		capabilities.setCapability("name", "your test name");
-		capabilities.setCapability("platform", "Windows 10");
-		capabilities.setCapability("browserName", "Internet Explorer");
-		capabilities.setCapability("version", "11.0");
-		capabilities.setCapability("ie.compatibility", 11001);
-		capabilities.setCapability("name", m.getName() + this.getClass().getName());
-		capabilities.setCapability("plugin", "git-testng");
-
-		String[] Tags = new String[] { "Feature", "Magicleap", "Severe" };
-		capabilities.setCapability("tags", Tags);
-
-		driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
-	}
-
-	@Test(priority = 1)
+	//@Test(priority = 1)
 	public void TS01() throws IOException {
-		DriverManager.launchBrowser();
-		DriverManager.launcdDriver();
+		//DriverManager.launchBrowser();
+		//DriverManager.launcdDriver();
 
 		PageFactory.initElements(DriverManager.getDriver(), SimpleFormDemo.getInstance());
 		SimpleFormDemo.SIMPLEFORM.click();
@@ -143,7 +225,7 @@ public class Lambdatest_playground {
 		}
 	}
 
-	@Test(priority = 2)
+	//@Test(priority = 2)
 	public void TS02() throws IOException {
 		DriverManager.launchBrowser();
 		DriverManager.launcdDriver();
@@ -172,10 +254,10 @@ public class Lambdatest_playground {
 		}
 	}
 
-	@Test(priority = 3)
+	//@Test(priority = 3)
 	public void TS03() throws IOException {
 		DriverManager.launchBrowser();
-		DriverManager.launcdDriver();
+		//DriverManager.launcdDriver();
 
 		PageFactory.initElements(DriverManager.getDriver(), InputForm.getInstance());
 		InputForm.INPUTFORM.click();
@@ -214,6 +296,14 @@ public class Lambdatest_playground {
 
 			System.out.println("Expected text is not obtained");
 
+		}
+	}
+
+	@AfterClass
+	public void tearDown() throws Exception {
+		if (driver != null) {
+			((JavascriptExecutor) driver).executeScript("lambda-status=" + Status);
+			driver.quit();
 		}
 	}
 
