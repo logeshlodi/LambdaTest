@@ -12,7 +12,9 @@ import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -27,7 +29,7 @@ import com.webdriver.manager.DriverManager;
 public class Lambdatest_playground {
 
 	public static RemoteWebDriver driver = null;
-	public String Status = "failed";
+	public String Status = "passed";
 
 	@Parameters({ "browser", "version", "platform" })
 	@BeforeClass
@@ -51,6 +53,8 @@ public class Lambdatest_playground {
 		capabilities.setCapability("terminal", true);
 		capabilities.setCapability("console", true);
 		capabilities.setCapability("selenium_version", "4.0.0");
+		capabilities.setCapability("idleTimeout", "270");
+		capabilities.setCapability("ie.compatibility",11001);
 		//capabilities.setCapability("tunnel", true);
 		//capabilities.setCapability("proxy", true);
 
@@ -71,9 +75,13 @@ public class Lambdatest_playground {
 			//TS01
 			//driver = new ChromeDriver();
 			driver.get("https://www.lambdatest.com/selenium-playground/");
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+			
+			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+			WebElement simpleForm = wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText("Simple Form Demo")));
 
-			WebElement simpleForm = driver.findElement(By.linkText("Simple Form Demo"));
-			simpleForm.click();
+			//WebElement simpleForm = driver.findElement(By.linkText("Simple Form Demo"));
+			simpleForm.submit();
 
 			String message = "Welcome to LambdaTest";
 			WebElement messageText = driver.findElement(By.id("user-message"));
@@ -110,6 +118,8 @@ public class Lambdatest_playground {
 			Actions action = new Actions(driver);
 			WebElement dragSlider = driver.findElement(By.xpath("//input[@value='15']"));
 			action.dragAndDropBy(dragSlider, 118, 0).perform();
+			
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));	
 
 			String output = "95";
 			WebElement dropSlider = driver.findElement(By.xpath("//input[@value='15']/following::output"));
@@ -127,6 +137,9 @@ public class Lambdatest_playground {
 				System.out.println("Expected text is not obtained");
 
 			}
+			
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));	
+
 
 			driver.navigate().back();
 			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));	
@@ -302,6 +315,7 @@ public class Lambdatest_playground {
 	@AfterClass
 	public void tearDown() throws Exception {
 		if (driver != null) {
+			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
 			((JavascriptExecutor) driver).executeScript("lambda-status=" + Status);
 			driver.quit();
 		}
