@@ -8,7 +8,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
-import org.openqa.selenium.opera.OperaDriver;
+//import org.openqa.selenium.opera.OperaDriver;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
 
@@ -49,7 +49,7 @@ public class DriverManager {
 				break;
 			case "opera":
 				WebDriverManager.operadriver().setup();
-				driver = new OperaDriver();
+				//driver = new OperaDriver();
 				driver.manage().window().maximize();
 				break;
 			case "edge":
