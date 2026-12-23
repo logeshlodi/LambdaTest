@@ -52,7 +52,7 @@ public class InputForm {
 	public static WebElement ZIPCODE;
 	@FindBy(xpath = "//button[text()='Submit']")
 	public static WebElement SUBMITBTN;
-	@FindBy(xpath = "//p[@class='success-msg hidden']")
+	@FindBy(xpath = "//p[contains(@class,'success-msg')]")
 	public static WebElement VALIDATIONMSG;
 	
 	
