@@ -1,0 +1,39 @@
+# A Selenium Grid on your machine, for lesson "remote execution" and the CI grid job.
+#
+#   docker compose up -d          # Grid UI: http://localhost:4444/ui
+#   ./mvnw test -Dgrid.url=http://localhost:4444
+#   ./mvnw test -Dgrid.url=http://localhost:4444 -Dlocal.browser=firefox
+#   docker compose down
+#
+# Linux: host networking lets the browsers in the containers open the practice site that the
+# tests serve on 127.0.0.1. Docker Desktop (Windows, macOS) has no host networking for this, so
+# there also pass -Dpractice.bind=0.0.0.0 -Dpractice.host=host.docker.internal.
+services:
+  selenium-hub:
+    image: selenium/hub:latest
+    network_mode: host
+
+  chrome:
+    image: selenium/node-chrome:latest
+    network_mode: host
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: localhost
+      SE_NODE_PORT: "5555"
+      SE_NODE_MAX_SESSIONS: "4"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+
+  firefox:
+    image: selenium/node-firefox:latest
+    network_mode: host
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: localhost
+      SE_NODE_PORT: "5556"
+      # Both nodes share the host's ports, so Firefox's screen viewer moves off Chrome's.
+      SE_VNC_PORT: "5901"
+      SE_NO_VNC_PORT: "7901"
+      SE_NODE_MAX_SESSIONS: "4"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"

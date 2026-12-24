@@ -1,4 +1,20 @@
-/bin/
+# Build output
 /target/
+
+# TestNG reports written when a suite runs from the IDE
+/test-output/
+
+# IDE files (re-create them from pom.xml with "Import Maven project")
+.classpath
+.project
+.settings/
+/bin/
 /.apt_generated/
 /.apt_generated_tests/
+.idea/
+*.iml
+.vscode/
+
+# Local secrets: never commit LambdaTest credentials. Use environment variables instead.
+.env
+*.local.properties

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <title>Drag &amp; Drop Sliders (local copy)</title>
 <!--
-  The test presses the middle of the slider that starts at 15 and drags it 118 px to the right,
-  then expects 95. The slider is sized so that this holds: 282 px wide with a 20 px thumb
-  leaves a 262 px track for the values 1 to 100.
+  Same structure as the live page: each slider is an <input type="range"> followed by an <output>
+  with the same id (the slider that starts at 15 has the output "rangeSuccess"). The tests drag the
+  thumb and then fine-tune with the arrow keys, so the slider width does not matter.
 -->
 <style>
   body { font-family: sans-serif; max-width: 720px; margin: 2em auto; }
@@ -24,9 +24,9 @@
 </head>
 <body>
 <h1>Slider Demo</h1>
-<div class="slider">Default value 5 <input type="range" min="1" max="100" value="5"> <output>5</output></div>
-<div class="slider">Default value 15 <input type="range" min="1" max="100" value="15"> <output>15</output></div>
-<div class="slider">Default value 30 <input type="range" min="1" max="100" value="30"> <output>30</output></div>
+<div class="slider">Default value 5 <input type="range" min="1" max="100" value="5"> <output id="range">5</output></div>
+<div class="slider">Default value 15 <input type="range" min="1" max="100" value="15"> <output id="rangeSuccess">15</output></div>
+<div class="slider">Default value 30 <input type="range" min="1" max="100" value="30"> <output id="rangePrimary">30</output></div>
 <script>
   document.querySelectorAll('input[type=range]').forEach(function (slider) {
     slider.addEventListener('input', function () {
