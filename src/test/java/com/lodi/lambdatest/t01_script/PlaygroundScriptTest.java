@@ -23,6 +23,7 @@ import com.lodi.lambdatest.config.Settings;
 import com.lodi.lambdatest.driver.BrowserSpec;
 import com.lodi.lambdatest.driver.DriverFactory;
 import com.lodi.lambdatest.driver.ExecutionTarget;
+import com.lodi.lambdatest.support.FailureDetails;
 import com.lodi.lambdatest.support.PracticeSite;
 
 /**
@@ -78,8 +79,9 @@ public class PlaygroundScriptTest {
 
 		// Scenario 2: Drag & Drop Sliders. Move the slider that starts at 15 to 95.
 		wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Drag & Drop Sliders"))).click();
-		WebElement slider = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[type=range][value='15']")));
-		WebElement output = driver.findElement(By.id("rangeSuccess"));
+		// The output has an id; the slider is the range input just before it.
+		WebElement output = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("rangeSuccess")));
+		WebElement slider = driver.findElement(By.xpath("//output[@id='rangeSuccess']/preceding-sibling::input[@type='range']"));
 		moveSliderTo(slider, output, 95);
 		assertThat(output.getText()).isEqualTo("95");
 		driver.navigate().back();
@@ -133,6 +135,9 @@ public class PlaygroundScriptTest {
 	/** Marks the session passed or failed on the LambdaTest dashboard (cloud only). */
 	@AfterMethod(alwaysRun = true)
 	public void reportStatus(ITestResult result) {
+		if (!result.isSuccess()) {
+			FailureDetails.log(driver, result.getTestContext().getName());
+		}
 		if (driver != null && target == ExecutionTarget.LAMBDATEST) {
 			((JavascriptExecutor) driver).executeScript("lambda-status=" + (result.isSuccess() ? "passed" : "failed"));
 		}
