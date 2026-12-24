@@ -62,11 +62,12 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Compile scope, not test: the framework in src/main uses TestNG's SkipException to skip a
+		     test when a live site shows a bot check (see LiveSiteCheck). -->
 		<dependency>
 			<groupId>org.testng</groupId>
 			<artifactId>testng</artifactId>
 			<version>${testng.version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<!-- Fluent assertions with readable failure messages. TestNG 7.13 deprecates org.testng.Assert. -->

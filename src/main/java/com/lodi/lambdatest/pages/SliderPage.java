@@ -9,8 +9,9 @@ import org.openqa.selenium.interactions.Actions;
 /** "Drag & Drop Sliders": range inputs, each followed by an output that shows its value. */
 public class SliderPage extends BasePage {
 
-	private static final By SLIDER_15 = By.cssSelector("input[type=range][value='15']");
+	// The output that shows the value has an id; the slider is the range input just before it.
 	private static final By OUTPUT_15 = By.id("rangeSuccess");
+	private static final By SLIDER_15 = By.xpath("//output[@id='rangeSuccess']/preceding-sibling::input[@type='range']");
 
 	public SliderPage(WebDriver driver) {
 		super(driver);
