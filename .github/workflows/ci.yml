@@ -89,12 +89,23 @@ jobs:
           grep -o '<testng-results[^>]*>' "$results"
           grep -Eq '<testng-results[^>]*total="4"' "$results" || { echo "Expected 4 tests"; exit 1; }
           grep -Eq '<testng-results[^>]*passed="4"' "$results" || { echo "Not all 4 tests passed"; exit 1; }
-      - name: Upload TestNG reports
+      - name: Upload TestNG reports for testng.xml
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: testng-${{ matrix.browser }}-${{ matrix.os }}
           path: target/surefire-reports
+          if-no-files-found: ignore
+      - name: Run lessons.xml (lessons 2 to 5, three tests at a time)
+        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+      - name: Upload lesson reports and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lessons-${{ matrix.browser }}-${{ matrix.os }}
+          path: |
+            target/surefire-reports
+            target/screenshots
           if-no-files-found: ignore
 
   grid:
@@ -124,6 +135,8 @@ jobs:
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
       - name: Run testng.xml on the Grid (Firefox)
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=firefox
+      - name: Run lessons.xml on the Grid (Chrome)
+        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
       - name: Stop the Grid
         if: always()
         run: docker compose down
@@ -145,6 +158,12 @@ jobs:
       - name: Run testng.xml against the live playground (headless Chrome)
         run: ./mvnw -B -ntp verify -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
       - name: Show how many tests ran and how many were skipped by a bot check
+        if: always()
+        run: grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
+      - name: Run lessons.xml against the live playground
+        if: always()
+        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
+      - name: Show the lesson results
         if: always()
         run: grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
 
