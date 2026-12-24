@@ -59,6 +59,15 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Let Edge start on the Linux runner
+        # The runner image ships Edge's sandbox helper without the setuid bit, so Edge exits at once
+        # ("Chrome instance exited"). Chrome's helper is set up correctly; this does the same for Edge.
+        if: matrix.browser == 'edge' && runner.os == 'Linux'
+        run: |
+          if [ -f /opt/microsoft/msedge/msedge-sandbox ]; then
+            sudo chown root /opt/microsoft/msedge/msedge-sandbox
+            sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          fi
       - name: Start Edge once before the tests (first start on a new runner is slow)
         if: matrix.browser == 'edge'
         run: |
