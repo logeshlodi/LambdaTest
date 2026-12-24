@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /Selenium_Java_101_Certification
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      selenium:
+        patterns: ["org.seleniumhq.selenium:*", "io.github.bonigarcia:*"]
+      test-libraries:
+        patterns: ["org.testng:*", "org.slf4j:*"]
+      maven-plugins:
+        patterns: ["org.apache.maven.plugins:*", "org.codehaus.mojo:*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

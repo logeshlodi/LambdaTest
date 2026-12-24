@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -101,3 +102,167 @@
     </build>
 
 </project>
+=======
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>lambdatest</groupId>
+	<artifactId>Selenium_Java_101_Certification</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
+
+	<name>Selenium_Java_101_Certification</name>
+	<url>http://maven.apache.org</url>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Java 25, as in the laptop pom (Dec 2026). -->
+		<maven.compiler.release>25</maven.compiler.release>
+		<!-- Selenium and TestNG at the versions used in his other repos (the laptop pom had
+		     Selenium 4.25.0 and TestNG 7.10.2). -->
+		<selenium-version>4.55.0</selenium-version>
+		<testng-version>7.13.0</testng-version>
+		<skipTests>false</skipTests>
+		<slf4j-version>2.0.20</slf4j-version>
+		<!-- mvn test runs this TestNG suite (another one with -Dsuite=...). The file is testng.xml
+		     in lower case: the old "TestNG.xml" only worked on Windows. -->
+		<suite>testng.xml</suite>
+		<!-- Passed to the test JVM. Without LT_USERNAME / LT_ACCESS_KEY the test uses a local
+		     browser: -Dlocal.browser=chrome|firefox|edge, -Dheadless=true; -Dapp.url=... sets the
+		     start page (default: practice-site/ locally, the live playground on LambdaTest). -->
+		<local.browser>chrome</local.browser>
+		<headless>false</headless>
+		<app.url></app.url>
+		<exec-plugin-version>3.8.0</exec-plugin-version>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+			<version>${selenium-version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testng</groupId>
+			<artifactId>testng</artifactId>
+			<version>${testng-version}</version>
+		</dependency>
+
+		<!-- https://mvnrepository.com/artifact/io.github.bonigarcia/webdrivermanager -->
+		<dependency>
+			<groupId>io.github.bonigarcia</groupId>
+			<artifactId>webdrivermanager</artifactId>
+			<version>6.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.github.lambdatest</groupId>
+			<artifactId>lambdatest-tunnel-binary</artifactId>
+			<version>1.0.4</version>
+		</dependency>
+
+		<!-- Logging backend for SLF4J (from the laptop pom). WebDriverManager logs through SLF4J;
+		     without a backend SLF4J prints a warning at start-up and drops the log lines.
+		     slf4j-api is pinned too: TestNG 7.9 would otherwise pull slf4j-api 1.7, which cannot
+		     load an SLF4J 2 backend. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>${slf4j-version}</version>
+			<scope>runtime</scope>
+		</dependency>
+
+
+	</dependencies>
+
+	<build>
+		<pluginManagement><!-- lock down plugins versions to avoid using Maven 
+				defaults (may be moved to parent pom) -->
+			<plugins>
+				<!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
+				<plugin>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>3.3.2</version>
+				</plugin>
+				<!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
+				<plugin>
+					<artifactId>maven-resources-plugin</artifactId>
+					<version>3.3.1</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>3.16.0</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>3.7.0</version>
+					<!-- Surefire 3.6+ runs TestNG on the JUnit Platform and can no longer read testng.xml,
+					     so the suite runs through exec-maven-plugin below. -->
+				</plugin>
+				<plugin>
+					<artifactId>maven-jar-plugin</artifactId>
+					<version>3.3.0</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-install-plugin</artifactId>
+					<version>3.1.1</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-deploy-plugin</artifactId>
+					<version>3.1.1</version>
+				</plugin>
+				<!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
+				<plugin>
+					<artifactId>maven-site-plugin</artifactId>
+					<version>4.0.0-M13</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-project-info-reports-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+		<plugins>
+			<plugin>
+				<!-- `mvn test` runs testng.xml with TestNG's own runner (parallel tests and the
+				     browser/version/platform parameters, as when you run the suite in Eclipse).
+				     A failed or skipped test makes TestNG exit non-zero and fails the build. -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>${exec-plugin-version}</version>
+				<executions>
+					<execution>
+						<id>run-testng-suite</id>
+						<phase>test</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<skip>${skipTests}</skip>
+					<executable>java</executable>
+					<classpathScope>test</classpathScope>
+					<arguments>
+						<argument>-Dlocal.browser=${local.browser}</argument>
+						<argument>-Dheadless=${headless}</argument>
+						<argument>-Dapp.url=${app.url}</argument>
+						<argument>-classpath</argument>
+						<classpath/>
+						<argument>org.testng.TestNG</argument>
+						<argument>-d</argument>
+						<argument>${project.build.directory}/testng-output</argument>
+						<argument>${suite}</argument>
+					</arguments>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>
+>>>>>>> 881749a91d6dabc14d01f85ae3e6c17d628dec5e

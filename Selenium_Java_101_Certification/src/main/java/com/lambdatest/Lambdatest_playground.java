@@ -3,11 +3,20 @@ package com.lambdatest;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -28,60 +37,122 @@ import com.webdriver.manager.DriverManager;
 
 public class Lambdatest_playground {
 
-	public static RemoteWebDriver driver = null;
-	public String Status = "passed";
+	/** The live playground. The LambdaTest cloud browsers always open this one. */
+	public static final String LIVE_URL = "https://www.lambdatest.com/selenium-playground/";
 
+	/** The local copy of the three playground pages, used without LambdaTest credentials and in CI. */
+	public static final Path LOCAL_PAGES = Path.of("practice-site", "index.html");
+
+	// One driver per <test> in testng.xml: the suite runs its tests in parallel, so a static
+	// driver would be shared by all four.
+	public RemoteWebDriver driver = null;
+	public String Status = "passed";
+	private boolean onLambdaTest;
+
+	/**
+	 * Credentials come only from the environment (LT_USERNAME and LT_ACCESS_KEY). With both set,
+	 * the test runs on the LambdaTest grid with the browser, version and platform from testng.xml.
+	 * Without them it runs on a local browser (-Dlocal.browser, default chrome; -Dheadless=true
+	 * in CI) against the local practice pages, so the same steps and checks still run.
+	 */
 	@Parameters({ "browser", "version", "platform" })
 	@BeforeClass
 	public void setup(String browser, String version, String platform) throws MalformedURLException {
-		String username = System.getenv("LT_USERNAME") == null ? "logesh0793.v" : System.getenv("LT_USERNAME");
-		String authkey = System.getenv("LT_ACCESS_KEY") == null ? "WVFsp99w4Aty7gc5efrwIdHLuFAIA1SnNs86QiTUHm2awfSlQU"
-				: System.getenv("LT_ACCESS_KEY");
-		String hub = "@hub.lambdatest.com/wd/hub";
+		String username = System.getenv("LT_USERNAME");
+		String authkey = System.getenv("LT_ACCESS_KEY");
+		onLambdaTest = username != null && !username.isBlank() && authkey != null && !authkey.isBlank();
+
+		if (!onLambdaTest) {
+			String localBrowser = System.getProperty("local.browser", "chrome");
+			System.out.println("LT_USERNAME / LT_ACCESS_KEY not set: running on local " + localBrowser
+					+ " instead of LambdaTest " + browser + " " + version + " on " + platform);
+			driver = newLocalDriver(localBrowser, Boolean.getBoolean("headless"));
+			return;
+		}
+
+		String hub = "https://hub.lambdatest.com/wd/hub";
+
+		// Selenium 4 sends W3C capabilities, so the LambdaTest settings go in "LT:Options".
+		Map<String, Object> ltOptions = new HashMap<>();
+		ltOptions.put("username", username);
+		ltOptions.put("accessKey", authkey);
+		ltOptions.put("build", "Lambatest Selenium 101 Certificate");
+		ltOptions.put("name", "Lambdatest Assignment Task");
+		ltOptions.put("plugin", "java-testNG");
+		ltOptions.put("network", true);
+		ltOptions.put("visual", true);
+		ltOptions.put("video", true);
+		ltOptions.put("terminal", true);
+		ltOptions.put("console", true);
+		ltOptions.put("idleTimeout", 270);
+		ltOptions.put("w3c", true);
+		//ltOptions.put("tunnel", true);
 
 		DesiredCapabilities capabilities = new DesiredCapabilities();
 		capabilities.setCapability("browserName", browser );
 		capabilities.setCapability("browserVersion", version);
-		capabilities.setCapability("build", "Lambatest Selenium 101 Certificate");
-		capabilities.setCapability("name", "Lambdatest Assignment Task");
 		capabilities.setCapability("platformName", platform);
-		//capabilities.setCapability("name", m.getName() + this.getClass().getName());
-		capabilities.setCapability("plugin", "java-testNG");
-		capabilities.setCapability("network", true);
-		capabilities.setCapability("visual", true);
-		capabilities.setCapability("video", true);
-		capabilities.setCapability("terminal", true);
-		capabilities.setCapability("console", true);
-		capabilities.setCapability("selenium_version", "4.0.0");
-		capabilities.setCapability("idleTimeout", "270");
-		capabilities.setCapability("ie.compatibility",11001);
-		//capabilities.setCapability("tunnel", true);
-		//capabilities.setCapability("proxy", true);
+		capabilities.setCapability("LT:Options", ltOptions);
 
-		try {
-			driver = new RemoteWebDriver(new URL("https://" + username + ":" + authkey + hub), capabilities);
-		} catch (MalformedURLException e) {
-			System.out.println("Invalid grid URL");
-		} catch (Exception e) {
-			System.out.println(e.getMessage());
-		}
-
+		// A failure here now stops the test (before, it was only printed and the test went on
+		// with no browser).
+		driver = new RemoteWebDriver(new URL(hub), capabilities);
 	}
 
+	static RemoteWebDriver newLocalDriver(String browser, boolean headless) {
+		switch (browser.trim().toLowerCase()) {
+		case "firefox": {
+			FirefoxOptions options = new FirefoxOptions();
+			if (headless) {
+				options.addArguments("-headless", "-width=1920", "-height=1080");
+			}
+			return new FirefoxDriver(options);
+		}
+		case "edge": {
+			EdgeOptions options = new EdgeOptions();
+			if (headless) {
+				options.addArguments("--headless=new", "--window-size=1920,1080");
+			}
+			return new EdgeDriver(options);
+		}
+		case "chrome": {
+			ChromeOptions options = new ChromeOptions();
+			if (headless) {
+				options.addArguments("--headless=new", "--window-size=1920,1080");
+			}
+			return new ChromeDriver(options);
+		}
+		default:
+			throw new IllegalArgumentException("Unknown -Dlocal.browser=" + browser + " (use chrome, firefox or edge)");
+		}
+	}
+
+	/** -Dapp.url wins; the cloud uses the live playground; a local browser uses the local pages. */
+	String startUrl() {
+		String url = System.getProperty("app.url", "").trim();
+		if (!url.isEmpty()) {
+			return url;
+		}
+		return onLambdaTest ? LIVE_URL : LOCAL_PAGES.toAbsolutePath().toUri().toString();
+	}
 
 	@Test
 	public void TS() throws IOException {
 		try {
 			//TS01
 			//driver = new ChromeDriver();
-			driver.get("https://www.lambdatest.com/selenium-playground/");
+			String url = startUrl();
+			System.out.println("Opening " + url);
+			driver.get(url);
 			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
 			
 			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 			WebElement simpleForm = wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText("Simple Form Demo")));
 
 			//WebElement simpleForm = driver.findElement(By.linkText("Simple Form Demo"));
-			simpleForm.submit();
+			// click(), not submit(): the link is not inside a form, so submit() threw an exception
+			// (which the old catch block hid, so nothing below ever ran).
+			simpleForm.click();
 
 			String message = "Welcome to LambdaTest";
 			WebElement messageText = driver.findElement(By.id("user-message"));
@@ -189,7 +260,9 @@ public class Lambdatest_playground {
 			submitBtn.click();
 
 			String validation = "Thanks for contacting us, we will get back to you shortly.";
-			WebElement vldMessage= driver.findElement(By.xpath("//p[@class='success-msg hidden']"));
+			// The live page removes "hidden" from the class once the message shows, so the old
+			// exact-class XPath only matched while the message was still hidden.
+			WebElement vldMessage= wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//p[contains(@class,'success-msg')]")));
 			String validationMessage = vldMessage.getText();
 			Assert.assertEquals(validation, validationMessage);
 
@@ -205,8 +278,11 @@ public class Lambdatest_playground {
 
 			}
 
-		} catch (Exception e) {
-			System.out.println(e.getMessage());
+		} catch (RuntimeException | AssertionError e) {
+			// Before, every failure was only printed here, so the test always passed.
+			Status = "failed";
+			System.out.println("Test failed: " + e.getMessage());
+			throw e;
 		}
 	}
 
@@ -315,9 +391,12 @@ public class Lambdatest_playground {
 	@AfterClass
 	public void tearDown() throws Exception {
 		if (driver != null) {
-			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
-			((JavascriptExecutor) driver).executeScript("lambda-status=" + Status);
+			if (onLambdaTest) {
+				// Marks the session passed or failed in the LambdaTest dashboard (cloud only).
+				((JavascriptExecutor) driver).executeScript("lambda-status=" + Status);
+			}
 			driver.quit();
+			driver = null;
 		}
 	}
 
