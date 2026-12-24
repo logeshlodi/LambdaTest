@@ -18,6 +18,7 @@ import org.testng.ITestResult;
 import com.lodi.lambdatest.driver.DriverFactory;
 import com.lodi.lambdatest.driver.ExecutionTarget;
 import com.lodi.lambdatest.support.DriverContext;
+import com.lodi.lambdatest.support.FailureDetails;
 
 /**
  * Lesson 5: a TestNG listener, code that runs around every test without the tests knowing.
@@ -51,8 +52,11 @@ public class CloudStatusListener implements IInvokedMethodListener {
 		if (DriverFactory.currentTarget() == ExecutionTarget.LAMBDATEST) {
 			((JavascriptExecutor) driver).executeScript("lambda-status=" + (passed ? "passed" : "failed"));
 		}
-		if (!passed && driver instanceof TakesScreenshot camera) {
-			saveScreenshot(camera, result);
+		if (!passed) {
+			FailureDetails.log(driver, result.getMethod().getQualifiedName());
+			if (driver instanceof TakesScreenshot camera) {
+				saveScreenshot(camera, result);
+			}
 		}
 	}
 
