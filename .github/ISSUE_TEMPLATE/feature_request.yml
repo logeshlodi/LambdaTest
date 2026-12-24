@@ -1,0 +1,11 @@
+name: Lesson or feature idea
+description: A topic to add or an improvement to a lesson
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What a learner would get from it.
+    validations:
+      required: true

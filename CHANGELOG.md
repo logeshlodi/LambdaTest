@@ -1,0 +1,37 @@
+# Changelog
+
+## 2026-12 modernization
+
+### Phase 1: foundation
+- Project moved from `Selenium_Java_101_Certification/` to the repo root; IDE files, `test-output/`
+  reports, `.class` files and the empty Gitpod file removed.
+- Build: Java 25 (`-Djava.release=21` works), Maven wrapper 3.10.3, Selenium 4.55.0, TestNG 7.13.0,
+  AssertJ 3.27.7, SLF4J 2.0.20; Surefire 3.5.6 runs the suite files. WebDriverManager and the unused
+  tunnel binary removed.
+- `Settings`, `LambdaTestCredentials` (environment only), `DriverFactory` for local, Grid and
+  LambdaTest runs, W3C `LT:Options` capabilities.
+- Lesson 1: the original assignment, now failing on a failed check, with explicit waits, id
+  locators, a width-independent slider move and made-up test data.
+- `testng.xml`: current Chrome, Edge, Firefox and Safari in place of Chrome 88, Edge 87,
+  Firefox 82 and Internet Explorer 11.
+- Practice pages served over HTTP; `offline.xml`; `docker-compose.yml` Grid; CI on four browser
+  jobs plus Grid, with weekly live-site and LambdaTest jobs.
+- Edge on Linux CI: sandbox helper fix, first-run flags and a warm-up start.
+- `LiveSiteCheck`: a live-site bot check skips the test instead of failing it. `FailureDetails`
+  logs the page of every failed test.
+
+### Phase 2: learning path
+- Page objects (`pages`), lessons 2 to 5 (page objects, waits and assertions, data-driven tests,
+  listeners and retries), `BaseTest`, `DriverContext`, `lessons.xml`, the `smoke` group.
+
+### Phase 3: documentation
+- README, learning roadmap, interview preparation, framework design, setup and troubleshooting,
+  modernization report; contributing guide, security policy, templates, CODEOWNERS.
+- MIT licence.
+
+## 2026-12-23
+- LambdaTest credentials removed from the test class (read from `LT_USERNAME` / `LT_ACCESS_KEY`),
+  first CI workflow, local practice pages, SLF4J backend from the laptop files.
+
+## 2022-2024
+- Original Selenium 101 certification assignment and dependency updates.

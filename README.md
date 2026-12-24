@@ -1,39 +1,160 @@
 # LambdaTest Selenium 101
 
-The Selenium 101 certification assignment from LambdaTest (now called TestMu AI), kept as a
-learning repo: one TestNG suite that runs the same test on a local browser, on a Selenium Grid
-in Docker, or on the LambdaTest cloud grid.
+[![CI](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml)
+![Java 25](https://img.shields.io/badge/Java-25-blue)
+![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-green)
+![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Full docs, the learning path and interview notes follow in the next modernization pull requests.
+A learning repository built from the **LambdaTest Selenium 101 certification** assignment
+(LambdaTest is now called TestMu AI). One small test suite runs, unchanged, on three kinds of
+browser:
 
-## Running it
+| Where | How it is chosen | What it opens |
+|---|---|---|
+| A browser on your machine | the default | a local copy of the playground pages |
+| A Selenium Grid in Docker | `-Dgrid.url=http://localhost:4444` | the same local pages |
+| The LambdaTest cloud | `LT_USERNAME` and `LT_ACCESS_KEY` set | the live Selenium Playground |
 
-Needs Java 21 or newer (CI uses 25). The Maven wrapper downloads Maven.
+It starts with the assignment as one plain script and builds up, lesson by lesson, to page
+objects, data-driven tests, listeners, retries and parallel runs.
+
+## Learning objectives
+
+- Write a first Selenium WebDriver test with TestNG, then refactor it into page objects.
+- Use explicit and fluent waits, hard and soft assertions, and the browser's own form checks.
+- Drive tests from data with `@DataProvider` and a builder.
+- Run one suite on several browsers in parallel from `testng.xml`.
+- Run the same tests on a local browser, a Selenium Grid and a cloud grid, with credentials kept
+  out of the code.
+- Hook into TestNG with listeners and retry analyzers.
+
+## Technology stack
+
+| Tool | Version | Role |
+|---|---|---|
+| Java | 25 (21 or newer works) | Language |
+| Maven | 3.10.3 through the wrapper | Build |
+| Selenium WebDriver | 4.55.0 | Browser automation; Selenium Manager finds the drivers |
+| TestNG | 7.13.0 | Test runner, suites, parameters, data providers, listeners |
+| AssertJ | 3.27.7 | Assertions |
+| SLF4J | 2.0.20 | Logging |
+| Docker Compose | Selenium Grid 4 images | Local Grid |
+| GitHub Actions | | CI on Chrome, Firefox and Edge, Ubuntu and Windows |
+
+## Folder structure
 
 ```
-./mvnw test                                   # testng.xml on local Chrome against the local practice pages
-./mvnw test -Dheadless=true                   # the same, headless (what CI runs)
-./mvnw test -Dlocal.browser=firefox           # or edge
-./mvnw test -Dsuite=offline.xml               # checks that need no browser
-./mvnw test -Dsuite=lessons.xml               # lessons 2 to 5, three tests at a time
-./mvnw test -Dsuite=lessons.xml -Dgroups=smoke   # only the tests tagged "smoke"
-docker compose up -d && ./mvnw test -Dgrid.url=http://localhost:4444   # on a Selenium Grid
-./mvnw test -Dapp.url=https://www.lambdatest.com/selenium-playground/  # the live playground
+.
+├── testng.xml              # the certification suite: 4 browser/platform pairs in parallel
+├── lessons.xml             # lessons 2-5, three tests at a time
+├── offline.xml             # checks that need no browser
+├── docker-compose.yml      # Selenium Grid: hub + Chrome + Firefox nodes
+├── src/main/java/com/lodi/lambdatest
+│   ├── config/             # Settings (config.properties + -D), LambdaTestCredentials (env only)
+│   ├── driver/             # DriverFactory, ExecutionTarget, BrowserOptions, LambdaTestOptions
+│   └── pages/              # page objects for the three playground pages
+├── src/main/resources/config.properties
+├── src/test/java/com/lodi/lambdatest
+│   ├── t01_script/         # lesson 1: the assignment as one script
+│   ├── t02_page_objects/   # lesson 2: the same scenarios with page objects
+│   ├── t03_waits_assertions/
+│   ├── t04_data_driven/
+│   ├── t05_listeners_retry/
+│   ├── offline/            # unit tests with no browser
+│   └── support/            # BaseTest, DriverContext (ThreadLocal), PracticeSite (local web server)
+├── src/test/resources/practice-site/   # local copy of the playground pages
+└── docs/                   # roadmap, interview prep, design, setup, modernization report
 ```
 
-On Java 21: add `-Djava.release=21`.
+## Quick start
 
-**On LambdaTest:** set the environment variables `LT_USERNAME` and `LT_ACCESS_KEY` from your
-LambdaTest profile. Each `<test>` in `testng.xml` then runs on the cloud with its own browser,
-version and platform, against the live playground. Credentials are read from the environment
-only; nothing is stored in the code.
+Prerequisites: a JDK 21 or newer and at least one of Chrome, Firefox or Edge. Docker only for the
+Grid. No Maven install: `./mvnw` (or `mvnw.cmd` on Windows) downloads it.
 
-Where things are:
+```
+git clone https://github.com/logeshlodi/LambdaTest.git
+cd LambdaTest
+./mvnw test                      # testng.xml on local Chrome
+```
 
-- `src/main/java/com/lodi/lambdatest/config`: settings (`config.properties` defaults, `-D` overrides) and credentials.
-- `src/main/java/com/lodi/lambdatest/driver`: the driver factory for local, Grid and LambdaTest runs.
-- `src/main/java/com/lodi/lambdatest/pages`: page objects for the three playground pages.
-- `src/test/java/com/lodi/lambdatest/t01_script`: lesson 1, the original assignment as one script.
-- `t02_page_objects`, `t03_waits_assertions`, `t04_data_driven`, `t05_listeners_retry`: lessons 2 to 5.
-- `src/test/java/com/lodi/lambdatest/offline`: tests with no browser.
-- `src/test/resources/practice-site`: a local copy of the three playground pages, served over HTTP.
+On JDK 21 add `-Djava.release=21` to every command.
+
+## Running tests
+
+| Command | What runs |
+|---|---|
+| `./mvnw test` | `testng.xml`: lesson 1 four times in parallel |
+| `./mvnw test -Dheadless=true` | the same without a visible window (what CI does) |
+| `./mvnw test -Dlocal.browser=firefox` | on Firefox (or `edge`) |
+| `./mvnw test -Dsuite=lessons.xml` | lessons 2 to 5 |
+| `./mvnw test -Dsuite=lessons.xml -Dgroups=smoke` | only tests tagged `smoke` |
+| `./mvnw test -Dsuite=offline.xml` | unit tests, no browser |
+| `./mvnw test -Dapp.url=https://www.lambdatest.com/selenium-playground/` | against the live playground |
+| `docker compose up -d` then `./mvnw test -Dgrid.url=http://localhost:4444` | on the Grid |
+
+One class or method: run it from the IDE as a TestNG test, or write a small suite file and pass
+it with `-Dsuite=`.
+
+### On LambdaTest
+
+1. Copy your user name and access key from your LambdaTest profile (Account Settings).
+2. Set them as environment variables, never in a file:
+
+   ```
+   export LT_USERNAME=your-user-name        # PowerShell: $env:LT_USERNAME="your-user-name"
+   export LT_ACCESS_KEY=your-access-key     # PowerShell: $env:LT_ACCESS_KEY="your-access-key"
+   ./mvnw test
+   ```
+
+3. Watch the runs on the LambdaTest Automation dashboard, under the build "Selenium 101 certification".
+
+To test the local practice pages on the cloud, start the LambdaTest Tunnel and add
+`-Dlt.tunnel=true` (see [setup](docs/SETUP-AND-TROUBLESHOOTING.md#lambdatest-tunnel)).
+
+## Reports
+
+- `target/surefire-reports/index.html`: TestNG's HTML report; `emailable-report.html` is a one-page summary.
+- `target/surefire-reports/testng-results.xml`: machine-readable results.
+- `target/screenshots/`: a screenshot of every failed lesson test.
+- In CI each job uploads these as artifacts.
+
+## Configuration
+
+Defaults are in `src/main/resources/config.properties`. Any key can be overridden with `-Dkey=value`.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `local.browser` | `chrome` | `chrome`, `firefox` or `edge` for local and Grid runs |
+| `headless` | `false` | no visible browser window |
+| `target` | (automatic) | force `local`, `grid` or `lambdatest` |
+| `grid.url` | (empty) | Selenium Grid hub |
+| `app.url` | (empty) | start page; empty means local pages, or the live site on LambdaTest |
+| `lt.build`, `lt.tunnel`, `lt.tunnel.name` | | LambdaTest build name and tunnel |
+| `wait.seconds` | `15` | explicit wait timeout |
+| `retry.count` | `1` | retries for tests that use `RetryOnce` |
+
+## Learning roadmap and interview preparation
+
+- [Learning roadmap](docs/LEARNING-ROADMAP.md): the lessons in order, with exercises.
+- [Interview preparation](docs/INTERVIEW-PREP.md): questions from beginner to advanced, real scenarios and common mistakes.
+- [Framework design](docs/FRAMEWORK-DESIGN.md): why each pattern is used, and when not to use it.
+- [Setup and troubleshooting](docs/SETUP-AND-TROUBLESHOOTING.md): IDEs, Docker, LambdaTest, the tunnel, common errors.
+- [Modernization report](docs/MODERNIZATION-REPORT.md): what changed in December 2026 and why, with validation results.
+
+## Best practices shown here
+
+- No credentials in code: environment variables and CI secrets only.
+- Explicit waits, no `Thread.sleep`, no global implicit wait.
+- One browser per test, created by a factory; `ThreadLocal` for parallel runs.
+- Stable locators (ids, names) over text-based XPath.
+- A local copy of the demo pages so CI does not depend on someone else's site; a weekly job checks the live site.
+- A bot check on a live site skips the test with a clear reason; it is never worked around.
+
+## Future enhancements
+
+See the last section of the [modernization report](docs/MODERNIZATION-REPORT.md#future-improvements).
+
+## License
+
+[MIT](LICENSE). The Selenium Playground pages belong to LambdaTest (TestMu AI); `src/test/resources/practice-site` is a small stand-in written for these tests, not a copy of their code.
