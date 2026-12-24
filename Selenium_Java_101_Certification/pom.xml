@@ -54,7 +54,7 @@
 		<dependency>
 			<groupId>com.github.lambdatest</groupId>
 			<artifactId>lambdatest-tunnel-binary</artifactId>
-			<version>1.0.4</version>
+			<version>4.0.2</version>
 		</dependency>
 
 		<!-- Logging backend for SLF4J (from the laptop pom). WebDriverManager logs through SLF4J;
