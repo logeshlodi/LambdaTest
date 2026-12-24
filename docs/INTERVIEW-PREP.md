@@ -126,6 +126,10 @@ in this repo. Read the answer, then find the line in the code that shows it.
 
 - *The demo site changed overnight and the nightly is red.* Keep a local copy of the pages for
   every-push CI, run the live site as a separate, non-blocking job, and fix locators to use ids.
+- *The live site shows "Just a moment... verify you are human" to CI.* A bot check is the site's
+  decision, not a test bug: do not try to defeat it. Detect it and skip with a clear reason
+  (`LiveSiteCheck`), keep the every-push checks on pages you control, and test the live site where
+  it is allowed (the vendor's own cloud, or an allow-listed test environment).
 - *Parallel runs fail at random with "session not found".* A shared static driver: move it to a
   `ThreadLocal` or one driver per test instance.
 - *An access key was pushed to GitHub.* Regenerate it at once in the provider's settings, move it

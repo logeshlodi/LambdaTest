@@ -16,6 +16,9 @@
   Firefox 82 and Internet Explorer 11.
 - Practice pages served over HTTP; `offline.xml`; `docker-compose.yml` Grid; CI on four browser
   jobs plus Grid, with weekly live-site and LambdaTest jobs.
+- Edge on Linux CI: sandbox helper fix, first-run flags and a warm-up start.
+- `LiveSiteCheck`: a live-site bot check skips the test instead of failing it. `FailureDetails`
+  logs the page of every failed test.
 
 ### Phase 2: learning path
 - Page objects (`pages`), lessons 2 to 5 (page objects, waits and assertions, data-driven tests,

@@ -24,13 +24,14 @@ pages only, and the LambdaTest cloud job has not run yet because it needs the re
 
 | Check | Where | Result |
 |---|---|---|
-| Offline suite (`offline.xml`) | locally, Java 21 | 31 tests: 30 passed, 1 planned retry |
+| Offline suite (`offline.xml`) | locally, Java 21 | 33 tests: 32 passed, 1 planned retry |
 | `testng.xml` on a Docker Selenium Grid | locally, Chrome and Firefox nodes | 4/4 and 4/4 passed |
 | `lessons.xml` on the Grid | locally, Chrome and Firefox | 12/12 and 12/12 passed |
 | `lessons.xml -Dgroups=smoke` | locally, Grid Chrome | 5 smoke tests passed, 4 ignored |
 | Live playground locators | read on 2026-12-24 | same ids and link texts; button text now "Get Checked Value"; slider output id `rangeSuccess` |
-| CI (Java 25): offline, Chrome Ubuntu and Windows, Firefox, Edge, Grid | GitHub Actions on the pull requests | see the checks on each pull request |
-| Live-site job and LambdaTest job | weekly / "Run workflow" | not run yet; the LambdaTest job needs `LT_USERNAME` and `LT_ACCESS_KEY` secrets |
+| CI (Java 25): offline, Chrome Ubuntu and Windows, Firefox, Edge, Grid | GitHub Actions on the pull requests | all green (Edge needed its sandbox helper fixed on the runner, and first-run flags) |
+| Live-site job | "Run workflow" on 2026-12-24 | the simple form scenario passed on the live site; then the site's Cloudflare protection showed "Just a moment... Performing security verification" to GitHub's machines. The tests now skip with that reason instead of failing, and do not try to get past the check |
+| LambdaTest job | weekly / "Run workflow" | skips itself: needs the `LT_USERNAME` and `LT_ACCESS_KEY` repository secrets |
 
 Not validated: the LambdaTest cloud run itself (no credentials here) and the tunnel (needs the
 tunnel program and an account).
@@ -103,8 +104,9 @@ superseded.
 
 - **High:** the old LambdaTest access key is in git history. Regenerate it in the LambdaTest
   account; rewriting history is optional and changes every commit id.
-- **Medium:** the live playground (now on testmuai.com) can change again; the weekly live job
-  catches it. Cloud browser and platform names can change; `latest` keeps versions current.
+- **Medium:** the live playground (now on testmuai.com) can change again, and it shows a bot check
+  to CI machines, so the weekly live job may skip rather than test. Running the suite on
+  LambdaTest itself or from your own machine is the reliable live check. Cloud browser and platform names can change; `latest` keeps versions current.
 - **Low:** Surefire is pinned below 3.6; Dependabot ignores newer versions until TestNG suites work
   on the JUnit Platform runner.
 

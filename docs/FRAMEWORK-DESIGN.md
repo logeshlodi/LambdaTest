@@ -76,6 +76,8 @@ browser runs. Changing from a local browser to the cloud changes no test.
 - **Why HTTP:** a Grid container or a tunnelled cloud browser can open a URL but not a file on your
   disk. The JDK's built-in `HttpServer` needs no extra dependency.
 - **Security:** it listens on 127.0.0.1 by default and refuses paths with `..`.
+- **Live-site bot checks:** `LiveSiteCheck` recognises a "verify you are human" page and skips the
+  test with that reason. It never tries to pass the check.
 
 ## Performance
 

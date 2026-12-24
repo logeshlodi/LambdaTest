@@ -84,6 +84,7 @@ The tunnel lets a cloud browser open pages on your machine, here the local pract
 | `Could not start a new session` on the Grid | Grid not ready or no free slot: open http://localhost:4444/ui |
 | The Grid browser cannot open the practice site | Docker Desktop: see the Grid section above |
 | `401 Unauthorized` from the LambdaTest hub | Wrong or old access key, or the variables are not set in that shell |
+| Live-site tests are skipped with "showed a bot check" | The playground's Cloudflare protection refused the automated browser (common from CI machines). This is not worked around; run on LambdaTest or from your own machine |
 | A live-site run fails but the local suite passes | The live page changed: compare its ids with `practice-site/` and update both |
 | Tests share a browser or fail only in parallel | A driver kept in a static field: use `DriverContext` |
 | `-Dtest=SomeTest` runs nothing | Tests are chosen by the suite file: write a small suite and pass `-Dsuite=` |

@@ -148,6 +148,7 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 - One browser per test, created by a factory; `ThreadLocal` for parallel runs.
 - Stable locators (ids, names) over text-based XPath.
 - A local copy of the demo pages so CI does not depend on someone else's site; a weekly job checks the live site.
+- A bot check on a live site skips the test with a clear reason; it is never worked around.
 
 ## Future enhancements
 
