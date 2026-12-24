@@ -1,0 +1,20 @@
+name: Bug report
+description: Something in a lesson or the build does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and the error or wrong result.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it ran
+      description: Local browser, Selenium Grid or LambdaTest; browser and OS; Java version.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
