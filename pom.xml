@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>io.github.logeshlodi</groupId>
+	<artifactId>lambdatest-selenium-101</artifactId>
+	<version>1.0.0-SNAPSHOT</version>
+
+	<name>LambdaTest Selenium 101</name>
+	<description>Learning repository for Selenium WebDriver with TestNG on a local browser, a Selenium Grid
+		and the LambdaTest (TestMu AI) cloud, built from the Selenium 101 certification assignment.</description>
+	<url>https://github.com/logeshlodi/LambdaTest</url>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- Java 25 (the laptop pom's choice and the CI version). Override with -Djava.release=21
+		     on a machine that only has the previous LTS. -->
+		<java.release>25</java.release>
+		<maven.compiler.release>${java.release}</maven.compiler.release>
+
+		<selenium.version>4.55.0</selenium.version>
+		<testng.version>7.13.0</testng.version>
+		<assertj.version>3.27.7</assertj.version>
+		<slf4j.version>2.0.20</slf4j.version>
+
+		<maven-compiler.version>3.16.0</maven-compiler.version>
+		<!-- Stay on Surefire 3.5.x: from 3.6.0 Surefire runs TestNG through the JUnit Platform and
+		     no longer reads TestNG XML suites (suiteXmlFiles), and testng.xml is the heart of this repo. -->
+		<maven-surefire.version>3.5.6</maven-surefire.version>
+		<maven-enforcer.version>3.7.0</maven-enforcer.version>
+
+		<!-- Which TestNG suite "mvn test" runs. Override with -Dsuite=offline.xml (no browser). -->
+		<suite>testng.xml</suite>
+	</properties>
+
+	<dependencies>
+		<!-- src/main/java holds the small framework (settings, driver factory, LambdaTest options,
+		     page objects); src/test/java the lessons and tests. -->
+
+		<!-- Selenium 4 ships Selenium Manager, which finds or downloads the browser driver itself,
+		     so WebDriverManager and System.setProperty("webdriver.chrome.driver", ...) are gone. -->
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+			<version>${selenium.version}</version>
+		</dependency>
+
+		<!-- Selenium and the framework log through SLF4J; slf4j-simple prints those lines.
+		     slf4j-api is pinned so every library sees the same SLF4J 2 API. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>${slf4j.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Compile scope, not test: the framework in src/main uses TestNG's SkipException to skip a
+		     test when a live site shows a bot check (see LiveSiteCheck). -->
+		<dependency>
+			<groupId>org.testng</groupId>
+			<artifactId>testng</artifactId>
+			<version>${testng.version}</version>
+		</dependency>
+
+		<!-- Fluent assertions with readable failure messages. TestNG 7.13 deprecates org.testng.Assert. -->
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<version>${assertj.version}</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>${maven-enforcer.version}</version>
+				<executions>
+					<execution>
+						<id>enforce-versions</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireJavaVersion>
+									<version>[21,)</version>
+								</requireJavaVersion>
+								<requireMavenVersion>
+									<version>[3.9,)</version>
+								</requireMavenVersion>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${maven-compiler.version}</version>
+				<configuration>
+					<compilerArgs>
+						<arg>-Xlint:deprecation</arg>
+					</compilerArgs>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<!-- "mvn test" runs ${suite} (testng.xml by default) with its parallel <test> blocks and
+				     the browser/version/platform parameters, as when you run the suite in an IDE.
+				     -D options (local.browser, headless, grid.url, app.url, ...) reach the tests as
+				     system properties because Surefire passes the Maven user properties on. -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>${maven-surefire.version}</version>
+				<configuration>
+					<suiteXmlFiles>
+						<suiteXmlFile>${suite}</suiteXmlFile>
+					</suiteXmlFiles>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

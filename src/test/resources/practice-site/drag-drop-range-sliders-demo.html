@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drag &amp; Drop Sliders (local copy)</title>
+<!--
+  Same structure as the live page: each slider is an <input type="range"> followed by an <output>
+  with the same id (the slider that starts at 15 has the output "rangeSuccess"). The tests drag the
+  thumb and then fine-tune with the arrow keys, so the slider width does not matter.
+-->
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 2em auto; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 282px; height: 20px; margin: 0; padding: 0; border: 0; background: #ddd;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: #0a66c2;
+  }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 0; background: #0a66c2; }
+  input[type=range]::-moz-range-track { height: 20px; background: #ddd; }
+  .slider { margin: 1em 0; }
+</style>
+</head>
+<body>
+<h1>Slider Demo</h1>
+<div class="slider">Default value 5 <input type="range" min="1" max="100" value="5"> <output id="range">5</output></div>
+<div class="slider">Default value 15 <input type="range" min="1" max="100" value="15"> <output id="rangeSuccess">15</output></div>
+<div class="slider">Default value 30 <input type="range" min="1" max="100" value="30"> <output id="rangePrimary">30</output></div>
+<script>
+  document.querySelectorAll('input[type=range]').forEach(function (slider) {
+    slider.addEventListener('input', function () {
+      slider.parentElement.querySelector('output').textContent = slider.value;
+    });
+  });
+</script>
+</body>
+</html>
