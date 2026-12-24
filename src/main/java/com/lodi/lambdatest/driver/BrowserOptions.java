@@ -39,6 +39,9 @@ public final class BrowserOptions {
 		}
 		case "edge" -> {
 			EdgeOptions options = new EdgeOptions();
+			// A fresh Edge profile shows first-run pages and can stall its first page load on a
+			// new CI runner; these switches skip that.
+			options.addArguments("--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage");
 			if (headless) {
 				options.addArguments("--headless=new", "--window-size=1920,1080");
 			}

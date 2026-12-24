@@ -59,6 +59,19 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Start Edge once before the tests (first start on a new runner is slow)
+        if: matrix.browser == 'edge'
+        run: |
+          edge=$(command -v microsoft-edge || command -v microsoft-edge-stable)
+          "$edge" --version
+          printf '<!DOCTYPE html><title>warm up</title><p>Edge is ready</p>' > "$RUNNER_TEMP/warmup.html"
+          for attempt in 1 2; do
+            start=$(date +%s)
+            timeout 180 "$edge" --headless=new --no-first-run --no-default-browser-check --disable-dev-shm-usage \
+              --user-data-dir="$RUNNER_TEMP/edge-warmup-$attempt" --dump-dom "file://$RUNNER_TEMP/warmup.html" \
+              | grep -q 'Edge is ready' && result=loaded || result="did not load"
+            echo "Edge start $attempt: page $result in $(( $(date +%s) - start )) s"
+          done
       - name: Run testng.xml (headless ${{ matrix.browser }})
         run: ./mvnw -B -ntp verify -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
       - name: Check that all four tests ran and passed
