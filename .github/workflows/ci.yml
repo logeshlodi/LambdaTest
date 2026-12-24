@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, for the live and LambdaTest jobs below (Monday 04:00 UTC).
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Selenium_Java_101_Certification
+    shell: bash
+
+jobs:
+  verify:
+    # Runs testng.xml (all four <test> blocks, in parallel) on a local headless browser against the
+    # local practice pages in practice-site/. No LambdaTest secrets are used here.
+    name: testng.xml (local ${{ matrix.browser }}, ${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            browser: chrome
+          - os: windows-latest
+            browser: chrome
+          - os: ubuntu-latest
+            browser: firefox
+    env:
+      # Stops Selenium Manager from sending anonymous usage statistics from CI.
+      SE_AVOID_STATS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build and run testng.xml (headless ${{ matrix.browser }}, local pages)
+        run: ./mvnw -B -ntp verify -Dheadless=true -Dlocal.browser=${{ matrix.browser }} 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Check that all four tests ran and passed
+        run: |
+          results=target/testng-output/testng-results.xml
+          grep -o '<testng-results[^>]*>' "$results"
+          grep -Eq '<testng-results[^>]*total="4"' "$results" || { echo "Expected 4 tests"; exit 1; }
+          grep -Eq '<testng-results[^>]*passed="4"' "$results" || { echo "Not all 4 tests passed"; exit 1; }
+      - name: Check that the SLF4J logging backend loads (laptop pom change)
+        run: |
+          if grep -q "No SLF4J providers were found" build.log; then
+            echo "SLF4J has no backend: slf4j-simple did not load" && exit 1
+          fi
+          echo "No SLF4J fallback warning in the build log"
+      - name: Upload TestNG reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testng-${{ matrix.browser }}-${{ matrix.os }}
+          path: Selenium_Java_101_Certification/target/testng-output
+          if-no-files-found: ignore
+
+  live:
+    # The same suite on a local headless Chrome against the live LambdaTest playground.
+    # Non-blocking: the live pages can change. Weekly and on "Run workflow" only.
+    name: testng.xml on the live playground (non-blocking)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      SE_AVOID_STATS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Run testng.xml against the live playground (headless Chrome)
+        run: ./mvnw -B -ntp verify -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
+
+  lambdatest-cloud:
+    # The suite on the LambdaTest grid, with the browsers and platforms in testng.xml.
+    # Needs the repository secrets LT_USERNAME and LT_ACCESS_KEY; without them it says so and
+    # stops. Non-blocking, weekly and on "Run workflow" only (it uses LambdaTest minutes).
+    name: testng.xml on the LambdaTest grid (non-blocking)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      LT_USERNAME: ${{ secrets.LT_USERNAME }}
+      LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Run testng.xml on LambdaTest
+        run: |
+          if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
+            echo "skipped: needs the LT_USERNAME and LT_ACCESS_KEY repository secrets"
+            exit 0
+          fi
+          ./mvnw -B -ntp verify

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Input Form Submit (local copy)</title>
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 2em auto; }
+  label { display: block; margin-top: .5em; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>Form Demo</h1>
+<form id="seleniumform">
+  <label for="name">Name</label> <input type="text" id="name" name="name" required>
+  <label for="inputEmail4">Email</label> <input type="email" id="inputEmail4" name="email" required>
+  <label for="inputPassword4">Password</label> <input type="password" id="inputPassword4" name="password" required>
+  <label for="company">Company</label> <input type="text" id="company" name="company" required>
+  <label for="websitename">Website</label> <input type="text" id="websitename" name="website" required>
+  <label for="country">Country</label>
+  <select id="country" name="country" required>
+    <option value="">Select a country</option>
+    <option>India</option>
+    <option>United Kingdom</option>
+    <option value="US">United States</option>
+  </select>
+  <label for="inputCity">City</label> <input type="text" id="inputCity" name="city" required>
+  <label for="inputAddress1">Address 1</label> <input type="text" id="inputAddress1" name="address_line1" required>
+  <label for="inputAddress2">Address 2</label> <input type="text" id="inputAddress2" name="address_line2" required>
+  <label for="inputState">City / State</label> <input type="text" id="inputState" name="state" required>
+  <label for="inputZip">Zip code</label> <input type="text" id="inputZip" name="zip" required>
+  <p><button type="submit">Submit</button></p>
+</form>
+<p class="success-msg hidden">Thanks for contacting us, we will get back to you shortly.</p>
+<script>
+  // With an empty field the browser stops the submit and shows its own message, as on the live page.
+  document.getElementById('seleniumform').addEventListener('submit', function (event) {
+    event.preventDefault();
+    document.getElementById('seleniumform').classList.add('hidden');
+    document.querySelector('.success-msg').classList.remove('hidden');
+  });
+</script>
+</body>
+</html>

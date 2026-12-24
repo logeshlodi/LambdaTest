@@ -11,10 +11,24 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<maven.compiler.source>1.8</maven.compiler.source>
-		<maven.compiler.target>1.8</maven.compiler.target>
-		<selenium-version>4.19.1</selenium-version>
-		<testng-version>7.9.0</testng-version>
+		<!-- Java 25, as in the laptop pom (Dec 2026). -->
+		<maven.compiler.release>25</maven.compiler.release>
+		<!-- Selenium and TestNG at the versions used in his other repos (the laptop pom had
+		     Selenium 4.25.0 and TestNG 7.10.2). -->
+		<selenium-version>4.55.0</selenium-version>
+		<testng-version>7.13.0</testng-version>
+		<skipTests>false</skipTests>
+		<slf4j-version>2.0.20</slf4j-version>
+		<!-- mvn test runs this TestNG suite (another one with -Dsuite=...). The file is testng.xml
+		     in lower case: the old "TestNG.xml" only worked on Windows. -->
+		<suite>testng.xml</suite>
+		<!-- Passed to the test JVM. Without LT_USERNAME / LT_ACCESS_KEY the test uses a local
+		     browser: -Dlocal.browser=chrome|firefox|edge, -Dheadless=true; -Dapp.url=... sets the
+		     start page (default: practice-site/ locally, the live playground on LambdaTest). -->
+		<local.browser>chrome</local.browser>
+		<headless>false</headless>
+		<app.url></app.url>
+		<exec-plugin-version>3.8.0</exec-plugin-version>
 	</properties>
 
 	<dependencies>
@@ -43,6 +57,22 @@
 			<version>1.0.4</version>
 		</dependency>
 
+		<!-- Logging backend for SLF4J (from the laptop pom). WebDriverManager logs through SLF4J;
+		     without a backend SLF4J prints a warning at start-up and drops the log lines.
+		     slf4j-api is pinned too: TestNG 7.9 would otherwise pull slf4j-api 1.7, which cannot
+		     load an SLF4J 2 backend. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>${slf4j-version}</version>
+			<scope>runtime</scope>
+		</dependency>
+
 
 	</dependencies>
 
@@ -62,16 +92,13 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.13.0</version>
+					<version>3.16.0</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.2.5</version>
-					<configuration>
-						<suiteXmlFiles>
-							<suiteXmlFile>TestNG.xml</suiteXmlFile>
-						</suiteXmlFiles>
-					</configuration>
+					<version>3.7.0</version>
+					<!-- Surefire 3.6+ runs TestNG on the JUnit Platform and can no longer read testng.xml,
+					     so the suite runs through exec-maven-plugin below. -->
 				</plugin>
 				<plugin>
 					<artifactId>maven-jar-plugin</artifactId>
@@ -96,5 +123,40 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
+		<plugins>
+			<plugin>
+				<!-- `mvn test` runs testng.xml with TestNG's own runner (parallel tests and the
+				     browser/version/platform parameters, as when you run the suite in Eclipse).
+				     A failed or skipped test makes TestNG exit non-zero and fails the build. -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>${exec-plugin-version}</version>
+				<executions>
+					<execution>
+						<id>run-testng-suite</id>
+						<phase>test</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<skip>${skipTests}</skip>
+					<executable>java</executable>
+					<classpathScope>test</classpathScope>
+					<arguments>
+						<argument>-Dlocal.browser=${local.browser}</argument>
+						<argument>-Dheadless=${headless}</argument>
+						<argument>-Dapp.url=${app.url}</argument>
+						<argument>-classpath</argument>
+						<classpath/>
+						<argument>org.testng.TestNG</argument>
+						<argument>-d</argument>
+						<argument>${project.build.directory}/testng-output</argument>
+						<argument>${suite}</argument>
+					</arguments>
+				</configuration>
+			</plugin>
+		</plugins>
 	</build>
 </project>
