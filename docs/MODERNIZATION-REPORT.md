@@ -55,6 +55,7 @@ tunnel program and an account).
 | `.github/dependabot.yml` | updates | groups for removed libraries | groups for current ones, Surefire 3.6+ ignored, Docker images | keep it green | no |
 | `README.md` | docs | two lines plus a laptop-files table | full README | learning entry point | no |
 | new: `offline.xml`, `lessons.xml`, `docker-compose.yml`, `docs/*`, community files | | | added | see the README | no |
+| new: `LICENSE` | licence | the repo had none | MIT, as in the other learning repos | others may reuse the lessons | no |
 
 ## Dependency report
 

@@ -27,6 +27,7 @@
 ### Phase 3: documentation
 - README, learning roadmap, interview preparation, framework design, setup and troubleshooting,
   modernization report; contributing guide, security policy, templates, CODEOWNERS.
+- MIT licence.
 
 ## 2026-12-23
 - LambdaTest credentials removed from the test class (read from `LT_USERNAME` / `LT_ACCESS_KEY`),

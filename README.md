@@ -4,6 +4,7 @@
 ![Java 25](https://img.shields.io/badge/Java-25-blue)
 ![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-green)
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A learning repository built from the **LambdaTest Selenium 101 certification** assignment
 (LambdaTest is now called TestMu AI). One small test suite runs, unchanged, on three kinds of
@@ -153,3 +154,7 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 ## Future enhancements
 
 See the last section of the [modernization report](docs/MODERNIZATION-REPORT.md#future-improvements).
+
+## License
+
+[MIT](LICENSE). The Selenium Playground pages belong to LambdaTest (TestMu AI); `src/test/resources/practice-site` is a small stand-in written for these tests, not a copy of their code.
