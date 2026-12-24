@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
@@ -23,6 +24,7 @@ import com.lodi.lambdatest.config.Settings;
 import com.lodi.lambdatest.driver.BrowserSpec;
 import com.lodi.lambdatest.driver.DriverFactory;
 import com.lodi.lambdatest.driver.ExecutionTarget;
+import com.lodi.lambdatest.driver.LiveSiteCheck;
 import com.lodi.lambdatest.support.FailureDetails;
 import com.lodi.lambdatest.support.PracticeSite;
 
@@ -63,6 +65,16 @@ public class PlaygroundScriptTest {
 
 	@Test(description = "Simple form, slider and input form on the Selenium Playground")
 	public void playgroundAssignment() {
+		try {
+			runAssignment();
+		} catch (TimeoutException e) {
+			// The live site can answer with a "verify you are human" page; skip then (see LiveSiteCheck).
+			LiveSiteCheck.skipIfBotCheck(driver);
+			throw e;
+		}
+	}
+
+	private void runAssignment() {
 		String localPages = target == ExecutionTarget.LAMBDATEST && !Settings.flag("lt.tunnel") ? null
 				: PracticeSite.homeUrl();
 		driver.get(DriverFactory.startUrl(target, java.util.Optional.ofNullable(localPages)));
