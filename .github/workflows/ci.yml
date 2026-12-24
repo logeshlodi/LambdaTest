@@ -142,7 +142,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: ./mvnw -B -ntp verify -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
+      - name: Run testng.xml against the live playground (headless Chrome)
+        run: ./mvnw -B -ntp verify -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
+      - name: Show how many tests ran and how many were skipped by a bot check
+        if: always()
+        run: grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
 
   lambdatest-cloud:
     # The suite on the LambdaTest (TestMu AI) grid, with the browsers and platforms in testng.xml.
