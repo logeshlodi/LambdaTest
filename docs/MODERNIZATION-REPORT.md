@@ -30,7 +30,7 @@ pages only, and the LambdaTest cloud job has not run yet because it needs the re
 | `lessons.xml -Dgroups=smoke` | locally, Grid Chrome | 5 smoke tests passed, 4 ignored |
 | Live playground locators | read on 2026-12-24 | same ids and link texts; button text now "Get Checked Value"; slider output id `rangeSuccess` |
 | CI (Java 25): offline, Chrome Ubuntu and Windows, Firefox, Edge, Grid | GitHub Actions on the pull requests | all green (Edge needed its sandbox helper fixed on the runner, and first-run flags) |
-| Live-site job | "Run workflow" on 2026-12-24 | the simple form scenario passed on the live site; then the site's Cloudflare protection showed "Just a moment... Performing security verification" to GitHub's machines. The tests now skip with that reason instead of failing, and do not try to get past the check |
+| Live-site job | "Run workflow" on 2026-12-24 | `lessons.xml`: 12 of 12 passed on the live playground. `testng.xml`: 2 of 4 passed; in the other 2 the site's Cloudflare protection showed "Just a moment... Performing security verification" to GitHub's machine, so those were skipped with that reason. The check is not worked around |
 | LambdaTest job | weekly / "Run workflow" | skips itself: needs the `LT_USERNAME` and `LT_ACCESS_KEY` repository secrets |
 
 Not validated: the LambdaTest cloud run itself (no credentials here) and the tunnel (needs the
