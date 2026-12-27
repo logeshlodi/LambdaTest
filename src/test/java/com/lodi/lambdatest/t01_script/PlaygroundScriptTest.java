@@ -2,7 +2,10 @@ package com.lodi.lambdatest.t01_script;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.function.IntSupplier;
+
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.TimeoutException;
@@ -47,6 +50,15 @@ import com.lodi.lambdatest.support.PracticeSite;
  * depends on the window width.</li>
  * <li>The form uses made-up test data instead of a real name and employer.</li>
  * </ul>
+ *
+ * <p>Dec 2026, live runs: the live playground (now www.testmuai.com/selenium-playground) shows a
+ * Cloudflare "Just a moment... Performing security verification" page to browsers on CI machines
+ * after the first page or two of a session, so this script, which visits four pages in one browser,
+ * was skipped on every live run. A bot check is never worked around. With
+ * {@code -Dscript.site=demoqa} the same three scenarios run on demoqa.com's similar practice pages
+ * (Text Box, Slider, Practice Form), which serve CI browsers; the weekly live job uses that. Without
+ * it nothing changes: the local copy of the playground on a local browser or Grid, and the live
+ * playground on LambdaTest (or with {@code -Dapp.url=...}).
  */
 public class PlaygroundScriptTest {
 
@@ -75,6 +87,10 @@ public class PlaygroundScriptTest {
 	}
 
 	private void runAssignment() {
+		if ("demoqa".equalsIgnoreCase(Settings.get("script.site", "playground"))) {
+			runAssignmentOnDemoqa();
+			return;
+		}
 		String localPages = target == ExecutionTarget.LAMBDATEST && !Settings.flag("lt.tunnel") ? null
 				: PracticeSite.homeUrl();
 		driver.get(DriverFactory.startUrl(target, java.util.Optional.ofNullable(localPages)));
@@ -94,7 +110,7 @@ public class PlaygroundScriptTest {
 		// The output has an id; the slider is the range input just before it.
 		WebElement output = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("rangeSuccess")));
 		WebElement slider = driver.findElement(By.xpath("//output[@id='rangeSuccess']/preceding-sibling::input[@type='range']"));
-		moveSliderTo(slider, output, 95);
+		moveSliderTo(slider, () -> Integer.parseInt(output.getText().trim()), 95);
 		assertThat(output.getText()).isEqualTo("95");
 		driver.navigate().back();
 
@@ -123,10 +139,73 @@ public class PlaygroundScriptTest {
 	}
 
 	/**
-	 * Drags the thumb most of the way, then presses the arrow keys until the output shows the
-	 * value. A drag alone lands on a different value for each browser and window width.
+	 * The same three scenarios on demoqa.com, a public practice site that serves browsers on CI
+	 * machines (the live playground shows them a bot check, see the class comment). Each scenario
+	 * keeps its point: a typed message comes back, a slider moves to an exact value, a form is
+	 * blocked by the browser's own field check when empty and says thank you when filled. Nothing is
+	 * sent anywhere: demoqa's forms only show the values back in the page.
 	 */
-	private void moveSliderTo(WebElement slider, WebElement output, int value) {
+	private void runAssignmentOnDemoqa() {
+		String site = Settings.get("demoqa.url", "https://demoqa.com/");
+
+		// Scenario 1: Text Box. Type a name and check that the page shows it back.
+		driver.get(site + "text-box");
+		String message = "Welcome to LambdaTest";
+		wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("userName"))).sendKeys(message);
+		click(driver.findElement(By.id("submit")));
+		WebElement shown = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#output #name")));
+		assertThat(shown.getText()).isEqualTo("Name:" + message);
+
+		// Scenario 2: Slider. demoqa's range input starts at 25 (0 to 100); move it to 95.
+		driver.get(site + "slider");
+		WebElement slider = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input#slider[type='range']")));
+		WebElement value = driver.findElement(By.id("sliderValue"));
+		moveSliderTo(slider, () -> Integer.parseInt(value.getDomProperty("value").trim()), 95);
+		assertThat(value.getDomProperty("value")).isEqualTo("95");
+
+		// Scenario 3: Practice Form. The empty form must show the browser's "fill in this field"
+		// check (the inputs are HTML5 required); the filled form must show the thank-you dialog.
+		driver.get(site + "automation-practice-form");
+		WebElement submit = wait.until(ExpectedConditions.presenceOfElementLocated(By.id("submit")));
+		click(submit);
+		assertThat(driver.findElement(By.id("firstName")).getDomProperty("validationMessage")).isNotBlank();
+		By thanks = By.id("example-modal-sizes-title-lg");
+		assertThat(driver.findElements(thanks)).as("thank-you dialog after an empty submit").isEmpty();
+
+		driver.findElement(By.id("firstName")).sendKeys("Test");
+		driver.findElement(By.id("lastName")).sendKeys("User");
+		driver.findElement(By.id("userEmail")).sendKeys("test.user@example.com");
+		// The radio button is drawn over by its label, so the label is what a user clicks.
+		click(driver.findElement(By.cssSelector("label[for='gender-radio-1']")));
+		driver.findElement(By.id("userNumber")).sendKeys("9876543210");
+		driver.findElement(By.id("currentAddress")).sendKeys("1 Test Street, Chennai");
+		click(submit);
+
+		WebElement title = wait.until(ExpectedConditions.visibilityOfElementLocated(thanks));
+		assertThat(title.getText()).isEqualTo("Thanks for submitting the form");
+	}
+
+	/**
+	 * Scrolls the element to the middle of the window, then clicks it. Public practice sites can
+	 * have a banner or advert lying over the bottom of the page; when one takes the click, the
+	 * click is sent with JavaScript as a last resort (a user would scroll the banner away).
+	 */
+	private void click(WebElement element) {
+		JavascriptExecutor js = (JavascriptExecutor) driver;
+		js.executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+		try {
+			wait.until(ExpectedConditions.elementToBeClickable(element)).click();
+		} catch (ElementClickInterceptedException e) {
+			js.executeScript("arguments[0].click();", element);
+		}
+	}
+
+	/**
+	 * Drags the thumb most of the way, then presses the arrow keys until the page shows the
+	 * value. A drag alone lands on a different value for each browser and window width.
+	 * {@code current} reads the value the page shows (an output's text, or a field's value).
+	 */
+	private void moveSliderTo(WebElement slider, IntSupplier current, int value) {
 		int min = Integer.parseInt(slider.getDomProperty("min"));
 		int max = Integer.parseInt(slider.getDomProperty("max"));
 		int width = slider.getRect().getWidth();
@@ -136,7 +215,7 @@ public class PlaygroundScriptTest {
 		int offset = (int) Math.round((value - middle) / (max - min) * width * 0.9);
 		new Actions(driver).dragAndDropBy(slider, offset, 0).perform();
 		for (int presses = 0; presses < max - min; presses++) {
-			int now = Integer.parseInt(output.getText().trim());
+			int now = current.getAsInt();
 			if (now == value) {
 				return;
 			}
