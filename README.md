@@ -91,6 +91,7 @@ On JDK 21 add `-Djava.release=21` to every command.
 | `./mvnw test -Dsuite=lessons.xml -Dgroups=smoke` | only tests tagged `smoke` |
 | `./mvnw test -Dsuite=offline.xml` | unit tests, no browser |
 | `./mvnw test -Dapp.url=https://www.lambdatest.com/selenium-playground/` | against the live playground |
+| `./mvnw test -Dscript.site=demoqa` | lesson 1's three scenarios on demoqa.com's live practice pages (what the weekly live job runs) |
 | `docker compose up -d` then `./mvnw test -Dgrid.url=http://localhost:4444` | on the Grid |
 
 One class or method: run it from the IDE as a TestNG test, or write a small suite file and pass
@@ -130,6 +131,7 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 | `target` | (automatic) | force `local`, `grid` or `lambdatest` |
 | `grid.url` | (empty) | Selenium Grid hub |
 | `app.url` | (empty) | start page; empty means local pages, or the live site on LambdaTest |
+| `script.site` | `playground` | where lesson 1 runs: `playground` (the start page above) or `demoqa` (demoqa.com Text Box, Slider, Practice Form) |
 | `lt.build`, `lt.tunnel`, `lt.tunnel.name` | | LambdaTest build name and tunnel |
 | `wait.seconds` | `15` | explicit wait timeout |
 | `retry.count` | `1` | retries for tests that use `RetryOnce` |
@@ -148,7 +150,10 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 - Explicit waits, no `Thread.sleep`, no global implicit wait.
 - One browser per test, created by a factory; `ThreadLocal` for parallel runs.
 - Stable locators (ids, names) over text-based XPath.
-- A local copy of the demo pages so CI does not depend on someone else's site; a weekly job checks the live site.
+- A local copy of the demo pages so CI does not depend on someone else's site; a weekly live job
+  (also on pull requests) runs every browser test on a live site and fails if any was skipped.
+  The live playground shows CI browsers a bot check after the first pages of a session, so that job
+  runs lesson 1 on demoqa.com's similar pages and lessons 2 to 5 on the playground.
 - A bot check on a live site skips the test with a clear reason; it is never worked around.
 
 ## Future enhancements

@@ -2,6 +2,13 @@
 
 ## 2026-12 modernization
 
+### Live sites
+- The live playground showed CI browsers a Cloudflare bot check from the second page of a session,
+  so `testng.xml`'s four tests were skipped on every live run. `-Dscript.site=demoqa` runs lesson 1's
+  three scenarios on demoqa.com (Text Box, Slider, Practice Form); the live CI job uses it, runs on
+  pull requests too, and fails unless every live test ran and passed. Local, Grid and LambdaTest
+  runs are unchanged.
+
 ### Phase 1: foundation
 - Project moved from `Selenium_Java_101_Certification/` to the repo root; IDE files, `test-output/`
   reports, `.class` files and the empty Gitpod file removed.

@@ -71,8 +71,10 @@ browser runs. Changing from a local browser to the cloud changes no test.
 ## Local practice site (`PracticeSite`)
 
 - **Why:** a copy of the three playground pages with the same ids and texts makes every-push CI
-  independent of the live site. A weekly job runs the same suite against the live playground, so
-  a change there is noticed.
+  independent of the live site. A weekly live job (also on pull requests) runs lessons 2 to 5
+  against the live playground, so a change there is noticed, and lesson 1's script on demoqa.com
+  (`-Dscript.site=demoqa`), because the playground shows CI browsers a bot check after the first
+  pages of one session and the script visits four.
 - **Why HTTP:** a Grid container or a tunnelled cloud browser can open a URL but not a file on your
   disk. The JDK's built-in `HttpServer` needs no extra dependency.
 - **Security:** it listens on 127.0.0.1 by default and refuses paths with `..`.
