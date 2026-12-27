@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `./mvnw verify -Dsuite=offline.xml` passes
+- [ ] `./mvnw verify -Dsuite=suites/offline.xml` passes
 - [ ] `./mvnw verify -Dheadless=true` passes (or CI is green)
 - [ ] New or changed pages are also in `src/test/resources/practice-site`
 - [ ] No credentials or real personal data in code or test data

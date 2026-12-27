@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>io.github.logeshlodi</groupId>
-	<artifactId>lambdatest-selenium-101</artifactId>
+	<artifactId>learn-selenium-lambdatest-cloud</artifactId>
 	<version>1.0.0-SNAPSHOT</version>
 
 	<name>LambdaTest Selenium 101</name>
@@ -28,12 +28,12 @@
 
 		<maven-compiler.version>3.16.0</maven-compiler.version>
 		<!-- Stay on Surefire 3.5.x: from 3.6.0 Surefire runs TestNG through the JUnit Platform and
-		     no longer reads TestNG XML suites (suiteXmlFiles), and testng.xml is the heart of this repo. -->
+		     no longer reads TestNG XML suites (suiteXmlFiles), and suites/certification.xml is the heart of this repo. -->
 		<maven-surefire.version>3.5.6</maven-surefire.version>
 		<maven-enforcer.version>3.7.0</maven-enforcer.version>
 
-		<!-- Which TestNG suite "mvn test" runs. Override with -Dsuite=offline.xml (no browser). -->
-		<suite>testng.xml</suite>
+		<!-- Which TestNG suite "mvn test" runs. Override with -Dsuite=suites/offline.xml (no browser). -->
+		<suite>suites/certification.xml</suite>
 	</properties>
 
 	<dependencies>
@@ -150,7 +150,7 @@
 			</plugin>
 
 			<plugin>
-				<!-- "mvn test" runs ${suite} (testng.xml by default) with its parallel <test> blocks and
+				<!-- "mvn test" runs ${suite} (suites/certification.xml by default) with its parallel <test> blocks and
 				     the browser/version/platform parameters, as when you run the suite in an IDE.
 				     -D options (local.browser, headless, grid.url, app.url, ...) reach the tests as
 				     system properties because Surefire passes the Maven user properties on. -->
