@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Shared naming convention
+- Package `com.lodi.lambdatest` to `io.github.logeshlodi.lambdatest`; lesson packages `tNN_topic` to
+  `lessonNN_topic` (for example `t01_script` to `lesson01_script`).
+- TestNG suites moved to `suites/`: `testng.xml` to `suites/certification.xml` (still the default suite),
+  `lessons.xml` to `suites/lessons.xml`, `offline.xml` to `suites/offline.xml`. Use `-Dsuite=suites/lessons.xml`.
+- Maven artifactId `lambdatest-selenium-101` to `learn-selenium-lambdatest-cloud` (groupId and versions unchanged).
+- Classes named for their role: `Settings` to `FrameworkConfig` (test `FrameworkConfigTest`), `BrowserOptions` to
+  `BrowserOptionsFactory`, `LambdaTestOptions` to `LambdaTestOptionsFactory`, `PlaygroundHome` to
+  `PlaygroundHomePage`, `RetryOnce` to `RetryOnceAnalyzer` (test `RetryOnceAnalyzerTest`).
+- Clearer variable names: `lt` to `lambdaTestOptions`, `caps` to `capabilities`, `js` to `javascript`, and
+  descriptive names for the elements in lesson 1 (`submitButton`, `sliderOutput`, `thanksMessage`, ...).
+- Docs in lowercase kebab-case: `docs/learning-roadmap.md`, `interview-prep.md`, `framework-design.md`,
+  `setup-and-troubleshooting.md`, `modernization-report.md`.
+- CI, the pom, README, docs and Javadoc point at the new names. The repository URL stays the same until the
+  repository itself is renamed. CI runs the same tests.
+
 ## 2026-12 modernization
 
 ### Live sites

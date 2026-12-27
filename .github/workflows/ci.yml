@@ -33,12 +33,12 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: ./mvnw -B -ntp verify -Dsuite=offline.xml
+      - run: ./mvnw -B -ntp verify -Dsuite=suites/offline.xml
 
   browsers:
-    # testng.xml (all four <test> blocks, in parallel) on a local headless browser against the
+    # suites/certification.xml (all four <test> blocks, in parallel) on a local headless browser against the
     # local practice pages. No LambdaTest secrets are used here.
-    name: testng.xml (local ${{ matrix.browser }}, ${{ matrix.os }})
+    name: suites/certification.xml (local ${{ matrix.browser }}, ${{ matrix.os }})
     if: github.event_name != 'schedule'
     runs-on: ${{ matrix.os }}
     strategy:
@@ -81,7 +81,7 @@ jobs:
               | grep -q 'Edge is ready' && result=loaded || result="did not load"
             echo "Edge start $attempt: page $result in $(( $(date +%s) - start )) s"
           done
-      - name: Run testng.xml (headless ${{ matrix.browser }})
+      - name: Run suites/certification.xml (headless ${{ matrix.browser }})
         run: ./mvnw -B -ntp verify -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
       - name: Check that all four tests ran and passed
         run: |
@@ -89,15 +89,15 @@ jobs:
           grep -o '<testng-results[^>]*>' "$results"
           grep -Eq '<testng-results[^>]*total="4"' "$results" || { echo "Expected 4 tests"; exit 1; }
           grep -Eq '<testng-results[^>]*passed="4"' "$results" || { echo "Not all 4 tests passed"; exit 1; }
-      - name: Upload TestNG reports for testng.xml
+      - name: Upload TestNG reports for suites/certification.xml
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: testng-${{ matrix.browser }}-${{ matrix.os }}
           path: target/surefire-reports
           if-no-files-found: ignore
-      - name: Run lessons.xml (lessons 2 to 5, three tests at a time)
-        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+      - name: Run suites/lessons.xml (lessons 2 to 5, three tests at a time)
+        run: ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
       - name: Upload lesson reports and failure screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -111,7 +111,7 @@ jobs:
   grid:
     # The same suite on a Selenium Grid in Docker (docker-compose.yml): remote execution with
     # RemoteWebDriver, as on LambdaTest, but on a Grid you run yourself.
-    name: testng.xml on a Selenium Grid (Chrome and Firefox)
+    name: suites/certification.xml on a Selenium Grid (Chrome and Firefox)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -131,12 +131,12 @@ jobs:
             sleep 3
           done
           docker compose logs; exit 1
-      - name: Run testng.xml on the Grid (Chrome)
+      - name: Run suites/certification.xml on the Grid (Chrome)
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
-      - name: Run testng.xml on the Grid (Firefox)
+      - name: Run suites/certification.xml on the Grid (Firefox)
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=firefox
-      - name: Run lessons.xml on the Grid (Chrome)
-        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
+      - name: Run suites/lessons.xml on the Grid (Chrome)
+        run: ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
       - name: Stop the Grid
         if: always()
         run: docker compose down
@@ -144,13 +144,13 @@ jobs:
   live:
     # Every browser test on a live site, with a local headless Chrome. Non-blocking: live pages can
     # change. Weekly, on "Run workflow" and on pull requests.
-    #   testng.xml: the Selenium 101 script on demoqa.com's practice pages (-Dscript.site=demoqa).
+    #   suites/certification.xml: the Selenium 101 script on demoqa.com's practice pages (-Dscript.site=demoqa).
     #     The live playground shows CI browsers a Cloudflare bot check after the first page or two
     #     of a session, and this script visits four pages in one browser, so on the playground it
     #     was skipped on every run (Dec 2026). On LambdaTest it still runs on the live playground.
-    #   lessons.xml: lessons 2 to 5 on the live playground (one or two pages per browser).
+    #   suites/lessons.xml: lessons 2 to 5 on the live playground (one or two pages per browser).
     # The last step fails the job unless all 4 + 12 tests ran and passed (none skipped).
-    name: testng.xml and lessons.xml on live sites (non-blocking)
+    name: suites/certification.xml and suites/lessons.xml on live sites (non-blocking)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -161,17 +161,17 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Run testng.xml on demoqa.com (headless Chrome)
+      - name: Run suites/certification.xml on demoqa.com (headless Chrome)
         run: |
           status=0
           ./mvnw -B -ntp verify -Dheadless=true -Dscript.site=demoqa || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/testng-live.xml" || true
           exit $status
-      - name: Run lessons.xml against the live playground
+      - name: Run suites/lessons.xml against the live playground
         if: always()
         run: |
           status=0
-          ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/ || status=$?
+          ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/ || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/lessons-live.xml" || true
           exit $status
       - name: Check that every live test ran and passed (none skipped by a bot check)
@@ -188,10 +188,10 @@ jobs:
           $ok
 
   lambdatest-cloud:
-    # The suite on the LambdaTest (TestMu AI) grid, with the browsers and platforms in testng.xml.
+    # The suite on the LambdaTest (TestMu AI) grid, with the browsers and platforms in suites/certification.xml.
     # Needs the repository secrets LT_USERNAME and LT_ACCESS_KEY; without them it says so and
     # stops. Non-blocking, weekly and on "Run workflow" only (it uses LambdaTest minutes).
-    name: testng.xml on the LambdaTest grid (non-blocking)
+    name: suites/certification.xml on the LambdaTest grid (non-blocking)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -205,7 +205,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Run testng.xml on LambdaTest
+      - name: Run suites/certification.xml on LambdaTest
         run: |
           if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
             echo "skipped: needs the LT_USERNAME and LT_ACCESS_KEY repository secrets"

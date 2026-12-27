@@ -1,6 +1,6 @@
-# LambdaTest Selenium 101
+# learn-selenium-lambdatest-cloud: LambdaTest Selenium 101
 
-[![CI](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml)
+[![CI](https://github.com/logeshlodi/learn-selenium-lambdatest-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/learn-selenium-lambdatest-cloud/actions/workflows/ci.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-blue)
 ![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-green)
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
@@ -24,7 +24,7 @@ objects, data-driven tests, listeners, retries and parallel runs.
 - Write a first Selenium WebDriver test with TestNG, then refactor it into page objects.
 - Use explicit and fluent waits, hard and soft assertions, and the browser's own form checks.
 - Drive tests from data with `@DataProvider` and a builder.
-- Run one suite on several browsers in parallel from `testng.xml`.
+- Run one suite on several browsers in parallel from `suites/certification.xml`.
 - Run the same tests on a local browser, a Selenium Grid and a cloud grid, with credentials kept
   out of the code.
 - Hook into TestNG with listeners and retry analyzers.
@@ -46,21 +46,22 @@ objects, data-driven tests, listeners, retries and parallel runs.
 
 ```
 .
-├── testng.xml              # the certification suite: 4 browser/platform pairs in parallel
-├── lessons.xml             # lessons 2-5, three tests at a time
-├── offline.xml             # checks that need no browser
+├── suites/                 # TestNG suites
+│   ├── certification.xml   # the certification suite: 4 browser/platform pairs in parallel (default)
+│   ├── lessons.xml         # lessons 2-5, three tests at a time
+│   └── offline.xml         # checks that need no browser
 ├── docker-compose.yml      # Selenium Grid: hub + Chrome + Firefox nodes
-├── src/main/java/com/lodi/lambdatest
-│   ├── config/             # Settings (config.properties + -D), LambdaTestCredentials (env only)
-│   ├── driver/             # DriverFactory, ExecutionTarget, BrowserOptions, LambdaTestOptions
+├── src/main/java/io/github/logeshlodi/lambdatest
+│   ├── config/             # FrameworkConfig (config.properties + -D), LambdaTestCredentials (env only)
+│   ├── driver/             # DriverFactory, ExecutionTarget, BrowserOptionsFactory, LambdaTestOptionsFactory
 │   └── pages/              # page objects for the three playground pages
 ├── src/main/resources/config.properties
-├── src/test/java/com/lodi/lambdatest
-│   ├── t01_script/         # lesson 1: the assignment as one script
-│   ├── t02_page_objects/   # lesson 2: the same scenarios with page objects
-│   ├── t03_waits_assertions/
-│   ├── t04_data_driven/
-│   ├── t05_listeners_retry/
+├── src/test/java/io/github/logeshlodi/lambdatest
+│   ├── lesson01_script/    # lesson 1: the assignment as one script
+│   ├── lesson02_page_objects/ # lesson 2: the same scenarios with page objects
+│   ├── lesson03_waits_assertions/
+│   ├── lesson04_data_driven/
+│   ├── lesson05_listeners_retry/
 │   ├── offline/            # unit tests with no browser
 │   └── support/            # BaseTest, DriverContext (ThreadLocal), PracticeSite (local web server)
 ├── src/test/resources/practice-site/   # local copy of the playground pages
@@ -73,9 +74,9 @@ Prerequisites: a JDK 21 or newer and at least one of Chrome, Firefox or Edge. Do
 Grid. No Maven install: `./mvnw` (or `mvnw.cmd` on Windows) downloads it.
 
 ```
-git clone https://github.com/logeshlodi/LambdaTest.git
-cd LambdaTest
-./mvnw test                      # testng.xml on local Chrome
+git clone https://github.com/logeshlodi/learn-selenium-lambdatest-cloud.git
+cd learn-selenium-lambdatest-cloud
+./mvnw test                      # suites/certification.xml on local Chrome
 ```
 
 On JDK 21 add `-Djava.release=21` to every command.
@@ -84,12 +85,12 @@ On JDK 21 add `-Djava.release=21` to every command.
 
 | Command | What runs |
 |---|---|
-| `./mvnw test` | `testng.xml`: lesson 1 four times in parallel |
+| `./mvnw test` | `suites/certification.xml`: lesson 1 four times in parallel |
 | `./mvnw test -Dheadless=true` | the same without a visible window (what CI does) |
 | `./mvnw test -Dlocal.browser=firefox` | on Firefox (or `edge`) |
-| `./mvnw test -Dsuite=lessons.xml` | lessons 2 to 5 |
-| `./mvnw test -Dsuite=lessons.xml -Dgroups=smoke` | only tests tagged `smoke` |
-| `./mvnw test -Dsuite=offline.xml` | unit tests, no browser |
+| `./mvnw test -Dsuite=suites/lessons.xml` | lessons 2 to 5 |
+| `./mvnw test -Dsuite=suites/lessons.xml -Dgroups=smoke` | only tests tagged `smoke` |
+| `./mvnw test -Dsuite=suites/offline.xml` | unit tests, no browser |
 | `./mvnw test -Dapp.url=https://www.lambdatest.com/selenium-playground/` | against the live playground |
 | `./mvnw test -Dscript.site=demoqa` | lesson 1's three scenarios on demoqa.com's live practice pages (what the weekly live job runs) |
 | `docker compose up -d` then `./mvnw test -Dgrid.url=http://localhost:4444` | on the Grid |
@@ -111,7 +112,7 @@ it with `-Dsuite=`.
 3. Watch the runs on the LambdaTest Automation dashboard, under the build "Selenium 101 certification".
 
 To test the local practice pages on the cloud, start the LambdaTest Tunnel and add
-`-Dlt.tunnel=true` (see [setup](docs/SETUP-AND-TROUBLESHOOTING.md#lambdatest-tunnel)).
+`-Dlt.tunnel=true` (see [setup](docs/setup-and-troubleshooting.md#lambdatest-tunnel)).
 
 ## Reports
 
@@ -134,15 +135,15 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 | `script.site` | `playground` | where lesson 1 runs: `playground` (the start page above) or `demoqa` (demoqa.com Text Box, Slider, Practice Form) |
 | `lt.build`, `lt.tunnel`, `lt.tunnel.name` | | LambdaTest build name and tunnel |
 | `wait.seconds` | `15` | explicit wait timeout |
-| `retry.count` | `1` | retries for tests that use `RetryOnce` |
+| `retry.count` | `1` | retries for tests that use `RetryOnceAnalyzer` |
 
 ## Learning roadmap and interview preparation
 
-- [Learning roadmap](docs/LEARNING-ROADMAP.md): the lessons in order, with exercises.
-- [Interview preparation](docs/INTERVIEW-PREP.md): questions from beginner to advanced, real scenarios and common mistakes.
-- [Framework design](docs/FRAMEWORK-DESIGN.md): why each pattern is used, and when not to use it.
-- [Setup and troubleshooting](docs/SETUP-AND-TROUBLESHOOTING.md): IDEs, Docker, LambdaTest, the tunnel, common errors.
-- [Modernization report](docs/MODERNIZATION-REPORT.md): what changed in December 2026 and why, with validation results.
+- [Learning roadmap](docs/learning-roadmap.md): the lessons in order, with exercises.
+- [Interview preparation](docs/interview-prep.md): questions from beginner to advanced, real scenarios and common mistakes.
+- [Framework design](docs/framework-design.md): why each pattern is used, and when not to use it.
+- [Setup and troubleshooting](docs/setup-and-troubleshooting.md): IDEs, Docker, LambdaTest, the tunnel, common errors.
+- [Modernization report](docs/modernization-report.md): what changed in December 2026 and why, with validation results.
 
 ## Best practices shown here
 
@@ -158,7 +159,7 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 
 ## Future enhancements
 
-See the last section of the [modernization report](docs/MODERNIZATION-REPORT.md#future-improvements).
+See the last section of the [modernization report](docs/modernization-report.md#future-improvements).
 
 ## License
 
