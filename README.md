@@ -1,6 +1,6 @@
-# LambdaTest Selenium 101
+# learn-selenium-lambdatest-cloud: LambdaTest Selenium 101
 
-[![CI](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/LambdaTest/actions/workflows/ci.yml)
+[![CI](https://github.com/logeshlodi/learn-selenium-lambdatest-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/learn-selenium-lambdatest-cloud/actions/workflows/ci.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-blue)
 ![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-green)
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
@@ -74,8 +74,8 @@ Prerequisites: a JDK 21 or newer and at least one of Chrome, Firefox or Edge. Do
 Grid. No Maven install: `./mvnw` (or `mvnw.cmd` on Windows) downloads it.
 
 ```
-git clone https://github.com/logeshlodi/LambdaTest.git
-cd LambdaTest
+git clone https://github.com/logeshlodi/learn-selenium-lambdatest-cloud.git
+cd learn-selenium-lambdatest-cloud
 ./mvnw test                      # suites/certification.xml on local Chrome
 ```
 

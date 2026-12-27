@@ -11,7 +11,7 @@
 	<name>LambdaTest Selenium 101</name>
 	<description>Learning repository for Selenium WebDriver with TestNG on a local browser, a Selenium Grid
 		and the LambdaTest (TestMu AI) cloud, built from the Selenium 101 certification assignment.</description>
-	<url>https://github.com/logeshlodi/LambdaTest</url>
+	<url>https://github.com/logeshlodi/learn-selenium-lambdatest-cloud</url>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
