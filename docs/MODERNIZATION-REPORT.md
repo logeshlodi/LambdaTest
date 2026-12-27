@@ -31,6 +31,7 @@ pages only, and the LambdaTest cloud job has not run yet because it needs the re
 | Live playground locators | read on 2026-12-24 | same ids and link texts; button text now "Get Checked Value"; slider output id `rangeSuccess` |
 | CI (Java 25): offline, Chrome Ubuntu and Windows, Firefox, Edge, Grid | GitHub Actions on the pull requests | all green (Edge needed its sandbox helper fixed on the runner, and first-run flags) |
 | Live-site job | "Run workflow" on 2026-12-24 | `lessons.xml`: 12 of 12 passed on the live playground. `testng.xml`: 2 of 4 passed; in the other 2 the site's Cloudflare protection showed "Just a moment... Performing security verification" to GitHub's machine, so those were skipped with that reason. The check is not worked around |
+| Live-site job, Dec 2026 fix | "Run workflow" on branch `fix/live-sites`, run 52093430530 | 4 of 4 and 12 of 12 passed, none skipped. Before: the playground skipped all 4 `testng.xml` runs on 2026-12-25 (bot check on the second page of each session). The job now runs lesson 1 with `-Dscript.site=demoqa` (demoqa.com Text Box, Slider, Practice Form) and `lessons.xml` on the playground, and fails unless 4 of 4 and 12 of 12 pass |
 | LambdaTest job | weekly / "Run workflow" | skips itself: needs the `LT_USERNAME` and `LT_ACCESS_KEY` repository secrets |
 
 Not validated: the LambdaTest cloud run itself (no credentials here) and the tunnel (needs the
@@ -106,7 +107,8 @@ superseded.
 - **High:** the old LambdaTest access key is in git history. Regenerate it in the LambdaTest
   account; rewriting history is optional and changes every commit id.
 - **Medium:** the live playground (now on testmuai.com) can change again, and it shows a bot check
-  to CI machines, so the weekly live job may skip rather than test. Running the suite on
+  to CI machines after the first pages of a session; the weekly live job therefore runs lesson 1
+  on demoqa.com, and lessons 2 to 5 (one page each) on the playground. Running the suite on
   LambdaTest itself or from your own machine is the reliable live check. Cloud browser and platform names can change; `latest` keeps versions current.
 - **Low:** Surefire is pinned below 3.6; Dependabot ignores newer versions until TestNG suites work
   on the JUnit Platform runner.

@@ -142,10 +142,16 @@ jobs:
         run: docker compose down
 
   live:
-    # The suite on a local headless Chrome against the live playground.
-    # Non-blocking: the live pages can change. Weekly and on "Run workflow" only.
-    name: testng.xml on the live playground (non-blocking)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Every browser test on a live site, with a local headless Chrome. Non-blocking: live pages can
+    # change. Weekly, on "Run workflow" and on pull requests.
+    #   testng.xml: the Selenium 101 script on demoqa.com's practice pages (-Dscript.site=demoqa).
+    #     The live playground shows CI browsers a Cloudflare bot check after the first page or two
+    #     of a session, and this script visits four pages in one browser, so on the playground it
+    #     was skipped on every run (Dec 2026). On LambdaTest it still runs on the live playground.
+    #   lessons.xml: lessons 2 to 5 on the live playground (one or two pages per browser).
+    # The last step fails the job unless all 4 + 12 tests ran and passed (none skipped).
+    name: testng.xml and lessons.xml on live sites (non-blocking)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -155,17 +161,31 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Run testng.xml against the live playground (headless Chrome)
-        run: ./mvnw -B -ntp verify -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
-      - name: Show how many tests ran and how many were skipped by a bot check
-        if: always()
-        run: grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
+      - name: Run testng.xml on demoqa.com (headless Chrome)
+        run: |
+          status=0
+          ./mvnw -B -ntp verify -Dheadless=true -Dscript.site=demoqa || status=$?
+          cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/testng-live.xml" || true
+          exit $status
       - name: Run lessons.xml against the live playground
         if: always()
-        run: ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/
-      - name: Show the lesson results
+        run: |
+          status=0
+          ./mvnw -B -ntp verify -Dsuite=lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/ || status=$?
+          cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/lessons-live.xml" || true
+          exit $status
+      - name: Check that every live test ran and passed (none skipped by a bot check)
         if: always()
-        run: grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
+        run: |
+          ok=true
+          for pair in "testng-live.xml 4" "lessons-live.xml 12"; do
+            set -- $pair
+            line=$(grep -o '<testng-results[^>]*>' "$RUNNER_TEMP/$1" 2>/dev/null || echo "no results")
+            echo "$1: $line"
+            echo "$1: \`$line\`" >> "$GITHUB_STEP_SUMMARY"
+            grep -Eq "total=\"$2\"" <<<"$line" && grep -Eq "passed=\"$2\"" <<<"$line" || { echo "::error::$1: expected $2 of $2 passed"; ok=false; }
+          done
+          $ok
 
   lambdatest-cloud:
     # The suite on the LambdaTest (TestMu AI) grid, with the browsers and platforms in testng.xml.
