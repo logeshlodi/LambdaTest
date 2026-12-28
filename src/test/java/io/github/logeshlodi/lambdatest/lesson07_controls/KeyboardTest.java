@@ -53,7 +53,8 @@ public class KeyboardTest extends BaseTest {
 		assertThat(input.getDomProperty("value")).isEqualTo("Bc");
 
 		Keys selectAll = Platform.getCurrent().is(Platform.MAC) ? Keys.COMMAND : Keys.CONTROL;
-		input.sendKeys(Keys.chord(selectAll, "a"), Keys.BACK_SPACE);
+		input.sendKeys(Keys.chord(selectAll, "a"));
+		input.sendKeys(Keys.BACK_SPACE);
 		assertThat(input.getDomProperty("value")).isEmpty();
 	}
 }

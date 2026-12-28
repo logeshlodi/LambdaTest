@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -58,7 +60,7 @@ public class WebTablesTest extends BaseTest {
 				break;
 			}
 			String firstBefore = driver.findElement(FIRST_NUMBER).getText();
-			next.click();
+			clickInView(driver, next);
 			wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(FIRST_NUMBER, firstBefore)));
 		}
 		assertThat(numbers).hasSizeGreaterThan(10).startsWith(1, 2, 3, 4, 5, 6).doesNotHaveDuplicates().isSorted();
@@ -78,7 +80,7 @@ public class WebTablesTest extends BaseTest {
 		wait.until(ExpectedConditions.numberOfElementsToBe(ROWS, 5));
 		List<String> before = column(driver, 2);
 
-		driver.findElement(By.xpath("//table[@id='advancedtable']//th[starts-with(normalize-space(),'UNIVERSITY NAME')]")).click();
+		clickInView(driver, driver.findElement(By.xpath("//table[@id='advancedtable']//th[starts-with(normalize-space(),'UNIVERSITY NAME')]")));
 		wait.ignoring(StaleElementReferenceException.class).until(browser -> !column(browser, 2).equals(before));
 		List<String> after = column(driver, 2);
 		List<String> ascending = after.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
@@ -90,5 +92,20 @@ public class WebTablesTest extends BaseTest {
 	private static List<String> column(WebDriver driver, int index) {
 		return driver.findElements(By.cssSelector("#advancedtable tbody td:nth-child(" + index + ")")).stream()
 				.map(WebElement::getText).toList();
+	}
+
+	/**
+	 * Scrolls the element to the middle of the window, then clicks it. The live page can have a bar
+	 * lying over the bottom of the window; if one still takes the click, the click is sent with
+	 * JavaScript as a last resort (a user would scroll the bar away).
+	 */
+	private static void clickInView(WebDriver driver, WebElement element) {
+		JavascriptExecutor javascript = (JavascriptExecutor) driver;
+		javascript.executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+		try {
+			element.click();
+		} catch (ElementClickInterceptedException e) {
+			javascript.executeScript("arguments[0].click();", element);
+		}
 	}
 }
