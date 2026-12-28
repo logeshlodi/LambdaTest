@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Playwright on the same cloud (December 2026)
+- Lesson 6, `lesson06_playwright/PlaywrightSimpleFormTest`: the Simple Form checks with Playwright for Java 1.66.1.
+  With `LT_USERNAME` and `LT_ACCESS_KEY` set it connects to LambdaTest (`wss://cdp.lambdatest.com/playwright`) and
+  opens the live playground, and marks the session passed or failed; without them it runs on a local headless
+  Chromium against the local page. `suites/playwright.xml` and a new CI job run it.
+- `driver/PlaywrightCloudEndpoint` builds the WebSocket address from capabilities under `LT:Options`; its
+  `toString()` hides the access key. `offline/PlaywrightCloudEndpointTest` covers it (3 tests).
+- The idea comes from the bookmarked ortoniKC/LambdaTest-Playwright-Java (MIT); the code is new and keeps the
+  keys in the environment.
+
 ### Restored from the old version
 - PageFactory page object: the original `SimpleFormDemo` used `@FindBy` with
   `PageFactory.initElements` (in static fields behind a singleton). `pages/SimpleFormFactoryPage`

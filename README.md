@@ -28,6 +28,7 @@ objects, data-driven tests, listeners, retries and parallel runs.
 - Run the same tests on a local browser, a Selenium Grid and a cloud grid, with credentials kept
   out of the code.
 - Hook into TestNG with listeners and retry analyzers.
+- Run the same check with Playwright for Java, on a local Chromium or on LambdaTest, and compare it with Selenium.
 
 ## Technology stack
 
@@ -53,7 +54,7 @@ objects, data-driven tests, listeners, retries and parallel runs.
 ├── docker-compose.yml      # Selenium Grid: hub + Chrome + Firefox nodes
 ├── src/main/java/io/github/logeshlodi/lambdatest
 │   ├── config/             # FrameworkConfig (config.properties + -D), LambdaTestCredentials (env only)
-│   ├── driver/             # DriverFactory, ExecutionTarget, BrowserOptionsFactory, LambdaTestOptionsFactory
+│   ├── driver/             # DriverFactory, ExecutionTarget, BrowserOptionsFactory, LambdaTestOptionsFactory, PlaywrightCloudEndpoint
 │   └── pages/              # page objects for the three playground pages
 ├── src/main/resources/config.properties
 ├── src/test/java/io/github/logeshlodi/lambdatest
@@ -62,6 +63,7 @@ objects, data-driven tests, listeners, retries and parallel runs.
 │   ├── lesson03_waits_assertions/
 │   ├── lesson04_data_driven/
 │   ├── lesson05_listeners_retry/
+│   ├── lesson06_playwright/  # lesson 6: the Simple Form checks with Playwright for Java, local or on LambdaTest
 │   ├── offline/            # unit tests with no browser
 │   └── support/            # BaseTest, DriverContext (ThreadLocal), PracticeSite (local web server)
 ├── src/test/resources/practice-site/   # local copy of the playground pages

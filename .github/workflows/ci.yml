@@ -35,6 +35,25 @@ jobs:
           cache: maven
       - run: ./mvnw -B -ntp verify -Dsuite=suites/offline.xml
 
+  playwright:
+    # Lesson 6 with Playwright for Java on its own headless Chromium against the local practice pages.
+    # No LambdaTest secrets are used here, so the same tests take the local path.
+    name: suites/playwright.xml (Playwright, local Chromium)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Download Chromium and the system libraries it needs
+        run: ./mvnw -B -ntp -q test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI "-Dexec.args=install --with-deps chromium"
+      - run: ./mvnw -B -ntp test -Dsuite=suites/playwright.xml
+      - name: Check that both tests ran and passed
+        run: grep -q 'total="2" passed="2"' target/surefire-reports/testng-results.xml
+
   browsers:
     # suites/certification.xml (all four <test> blocks, in parallel) on a local headless browser against the
     # local practice pages. No LambdaTest secrets are used here.
