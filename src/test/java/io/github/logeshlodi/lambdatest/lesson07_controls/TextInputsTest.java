@@ -2,9 +2,13 @@ package io.github.logeshlodi.lambdatest.lesson07_controls;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 
 import io.github.logeshlodi.lambdatest.support.BaseTest;
@@ -45,7 +49,9 @@ public class TextInputsTest extends BaseTest {
 		assertThat(readOnly.getDomAttribute("readonly")).isNotNull();
 
 		driver.findElement(By.cssSelector("button[type='submit']")).click();
-		assertThat(driver.findElement(By.id("message")).getText()).isEqualTo("Received!");
+		// Submit opens another page: wait for it before reading.
+		assertThat(new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.visibilityOfElementLocated(By.id("message"))).getText()).isEqualTo("Received!");
 		assertThat(driver.findElement(By.tagName("h1")).getText()).isEqualTo("Form submitted");
 	}
 }
