@@ -19,6 +19,7 @@
     <parameter name="platform" value="Windows 11"/>
     <classes>
       <class name="io.github.logeshlodi.lambdatest.lesson02_page_objects.PlaygroundPageObjectTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson02_page_objects.PlaygroundPageFactoryTest"/>
       <class name="io.github.logeshlodi.lambdatest.lesson03_waits_assertions.WaitsAndAssertionsTest"/>
       <class name="io.github.logeshlodi.lambdatest.lesson04_data_driven.InputFormDataDrivenTest"/>
     </classes>

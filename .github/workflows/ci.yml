@@ -149,7 +149,7 @@ jobs:
     #     of a session, and this script visits four pages in one browser, so on the playground it
     #     was skipped on every run (Dec 2026). On LambdaTest it still runs on the live playground.
     #   suites/lessons.xml: lessons 2 to 5 on the live playground (one or two pages per browser).
-    # The last step fails the job unless all 4 + 12 tests ran and passed (none skipped).
+    # The last step fails the job unless all 4 + 13 tests ran and passed (none skipped).
     name: suites/certification.xml and suites/lessons.xml on live sites (non-blocking)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -178,7 +178,7 @@ jobs:
         if: always()
         run: |
           ok=true
-          for pair in "testng-live.xml 4" "lessons-live.xml 12"; do
+          for pair in "testng-live.xml 4" "lessons-live.xml 13"; do
             set -- $pair
             line=$(grep -o '<testng-results[^>]*>' "$RUNNER_TEMP/$1" 2>/dev/null || echo "no results")
             echo "$1: $line"

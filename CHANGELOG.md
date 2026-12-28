@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Restored from the old version
+- PageFactory page object: the original `SimpleFormDemo` used `@FindBy` with
+  `PageFactory.initElements` (in static fields behind a singleton). `pages/SimpleFormFactoryPage`
+  brings that style back with instance fields and explicit waits, and
+  `lesson02_page_objects/PlaygroundPageFactoryTest` runs TS01 with it in `suites/lessons.xml`
+  (13 lesson tests; the live CI check now expects 13).
+
 ### Shared naming convention
 - Package `com.lodi.lambdatest` to `io.github.logeshlodi.lambdatest`; lesson packages `tNN_topic` to
   `lessonNN_topic` (for example `t01_script` to `lesson01_script`).

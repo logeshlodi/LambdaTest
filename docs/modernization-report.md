@@ -121,3 +121,22 @@ superseded.
   each with a local copy; Allure reports; read data-driven rows from CSV.
 - **Nice to have:** Selenium BiDi examples (console and network logs), a Playwright comparison
   lesson, a devcontainer for one-click setup.
+
+## Restored from the old version (Dec 28 audit)
+
+Every file of the original `Selenium_Java_101_Certification` project (and the `laptop-files` branch)
+was compared with the lessons. The three scenarios (simple form, slider, input form with its
+validation), the four-browser parallel suite, the cloud capabilities (video, visual, network,
+console, terminal, tunnel), the `lambda-status` update and the local-browser switch are all here.
+One technique was missing and is back:
+
+| Old | Now |
+| --- | --- |
+| `page_objects/SimpleFormDemo.java` with `@FindBy` + `PageFactory.initElements` (used by `TS01`) | `pages/SimpleFormFactoryPage` (instance fields, explicit waits) and `lesson02_page_objects/PlaygroundPageFactoryTest` in `suites/lessons.xml` |
+
+Not restored on purpose: the hard-coded LambdaTest username and access key (credentials come only
+from `LT_USERNAME` / `LT_ACCESS_KEY`), Internet Explorer 11 / Chrome 88 / Edge 87 / Firefox 82 (retired
+versions), the Opera case and WebDriverManager (Selenium Manager starts the drivers), the empty Gitpod
+file, the optional REST Assured / JSON / slf4j-simple dependencies in the `laptop-files` pom (no code
+used them), and the `test-output/`, `bin/` and `target/` folders (generated).
+

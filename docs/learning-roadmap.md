@@ -13,6 +13,7 @@ Run a lesson from the IDE (right-click, Run as TestNG test) or with Maven.
 | 5 | A first test: locators, clicks, typing, select, navigation | `lesson01_script/PlaygroundScriptTest` | `./mvnw test` |
 | 6 | Mouse actions and keys (the slider) | `lesson01_script`, `pages/SliderPage` | `./mvnw test` |
 | 7 | Page Object Model, fluent API | `pages/*`, `lesson02_page_objects` | `./mvnw test -Dsuite=suites/lessons.xml` |
+| 7b | PageFactory and `@FindBy` (the original page objects' style) | `pages/SimpleFormFactoryPage`, `lesson02_page_objects/PlaygroundPageFactoryTest` | suites/lessons.xml |
 | 8 | Waits and assertions, soft assertions | `pages/BasePage`, `lesson03_waits_assertions` | suites/lessons.xml |
 | 9 | Form validation the browser does | `InputFormPage.validationMessage`, lesson 3 and 4 | suites/lessons.xml |
 | 10 | Data-driven tests | `lesson04_data_driven`, `pages/ContactDetails` (builder) | suites/lessons.xml |
