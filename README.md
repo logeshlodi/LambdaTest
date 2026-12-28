@@ -58,7 +58,7 @@ objects, data-driven tests, listeners, retries and parallel runs.
 ├── src/main/resources/config.properties
 ├── src/test/java/io/github/logeshlodi/lambdatest
 │   ├── lesson01_script/    # lesson 1: the assignment as one script
-│   ├── lesson02_page_objects/ # lesson 2: the same scenarios with page objects
+│   ├── lesson02_page_objects/ # lesson 2: the same scenarios with page objects (By locators and PageFactory)
 │   ├── lesson03_waits_assertions/
 │   ├── lesson04_data_driven/
 │   ├── lesson05_listeners_retry/

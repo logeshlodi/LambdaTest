@@ -77,7 +77,8 @@ in this repo. Read the answer, then find the line in the code that shows it.
   instance for all tests, shared by parallel threads, stale after a reload.
 - *`@FindBy` with PageFactory or `By` fields?* PageFactory proxies are lazy but hide when the lookup
   happens and need `initElements`. `By` fields with an explicit wait are clearer, which is what
-  `BasePage` does.
+  `BasePage` does. `pages/SimpleFormFactoryPage` shows the PageFactory way, done safely (instance
+  fields, explicit waits), next to `SimpleFormPage` with `By` fields.
 
 **Advanced**
 - *Which patterns does this repo use?* Factory (`DriverFactory`), Builder (`ContactDetails`),
