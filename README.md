@@ -64,9 +64,10 @@ objects, data-driven tests, listeners, retries and parallel runs.
 │   ├── lesson04_data_driven/
 │   ├── lesson05_listeners_retry/
 │   ├── lesson06_playwright/  # lesson 6: the Simple Form checks with Playwright for Java, local or on LambdaTest
+│   ├── lesson07_controls/  # lesson 7: one test for every common web control, live practice sites or local copies
 │   ├── offline/            # unit tests with no browser
 │   └── support/            # BaseTest, DriverContext (ThreadLocal), PracticeSite (local web server)
-├── src/test/resources/practice-site/   # local copy of the playground pages
+├── src/test/resources/practice-site/   # local copy of the playground pages, and of lesson 7's pages (one folder per site)
 └── docs/                   # roadmap, interview prep, design, setup, modernization report
 ```
 
@@ -95,7 +96,19 @@ On JDK 21 add `-Djava.release=21` to every command.
 | `./mvnw test -Dsuite=suites/offline.xml` | unit tests, no browser |
 | `./mvnw test -Dapp.url=https://www.lambdatest.com/selenium-playground/` | against the live playground |
 | `./mvnw test -Dscript.site=demoqa` | lesson 1's three scenarios on demoqa.com's live practice pages (what the weekly live job runs) |
+| `./mvnw test -Dsuite=suites/controls.xml` | lesson 7: every common web control on the live practice sites |
+| `./mvnw test -Dsuite=suites/controls.xml -Dcontrols.site=local` | the same on the local copies (no internet; what the fast CI jobs run) |
 | `docker compose up -d` then `./mvnw test -Dgrid.url=http://localhost:4444` | on the Grid |
+
+Lesson 7 (added Dec 2026) covers text fields and buttons, drop-downs (single, multi, custom),
+check boxes, radios and text areas, alerts and modals, nested frames and an iframe form, windows
+and tabs, shadow DOM, double and right click, hover, drag and drop, a slider, the keyboard,
+scrolling, file upload and download, a date picker, static and paginated tables, elements that
+come and go, basic authentication, cookies and storage, links and broken images, screenshots,
+tooltips and geolocation. Its live pages are the-internet.herokuapp.com, Selenium's own test pages
+on selenium.dev, jQuery UI's demos and LetCode's advanced table, chosen because they serve browsers
+on CI machines (the playground shows them a bot check). On LambdaTest the same suite runs on the
+live pages with your `LT_USERNAME` and `LT_ACCESS_KEY`.
 
 One class or method: run it from the IDE as a TestNG test, or write a small suite file and pass
 it with `-Dsuite=`.

@@ -28,7 +28,11 @@ import com.sun.net.httpserver.HttpServer;
 public final class PracticeSite {
 
 	private static final Map<String, String> TYPES = Map.of(".html", "text/html; charset=utf-8", ".css",
-			"text/css; charset=utf-8", ".js", "text/javascript; charset=utf-8");
+			"text/css; charset=utf-8", ".js", "text/javascript; charset=utf-8", ".txt", "text/plain; charset=utf-8",
+			".png", "image/png", ".jpg", "image/jpeg");
+
+	/** "admin:admin" in Base64: the demo login the-internet.herokuapp.com/basic_auth prints. */
+	private static final String BASIC_AUTH = "Basic YWRtaW46YWRtaW4=";
 
 	private static HttpServer server;
 
@@ -37,11 +41,20 @@ public final class PracticeSite {
 
 	/** The address of the home page, for example http://127.0.0.1:41234/index.html. */
 	public static synchronized String homeUrl() {
+		return url("index.html");
+	}
+
+	/**
+	 * The address of any local page, for example {@code url("theinternet/checkboxes.html")}. Lesson 7
+	 * (every common control) keeps one folder per live site: {@code theinternet/}, {@code seleniumdev/},
+	 * {@code jqueryui/}, {@code letcode/}.
+	 */
+	public static synchronized String url(String path) {
 		if (server == null) {
 			server = start(FrameworkConfig.get("practice.bind", "127.0.0.1"));
 		}
 		return "http://" + FrameworkConfig.get("practice.host", "127.0.0.1") + ":" + server.getAddress().getPort()
-				+ "/index.html";
+				+ "/" + path;
 	}
 
 	private static HttpServer start(String host) {
@@ -60,6 +73,13 @@ public final class PracticeSite {
 		String path = exchange.getRequestURI().getPath();
 		if (path.equals("/")) {
 			path = "/index.html";
+		}
+		if (path.contains("basic_auth") && !BASIC_AUTH.equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
+			// Lesson 7: the copy of the-internet's basic_auth page asks for its demo login, like the live site.
+			exchange.getResponseHeaders().set("WWW-Authenticate", "Basic realm=\"Restricted Area\"");
+			exchange.sendResponseHeaders(401, -1);
+			exchange.close();
+			return;
 		}
 		byte[] body = path.contains("..") ? null : read("practice-site" + path);
 		if (body == null) {

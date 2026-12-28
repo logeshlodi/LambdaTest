@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Lesson 7: one test for every common web control, on the live practice sites by default
+  (the-internet.herokuapp.com, selenium.dev's test pages, jQuery UI's demos, LetCode).
+  parallel="classes": three classes at a time, each test with its own browser (support/DriverContext).
+  The listener marks LambdaTest sessions passed or failed and saves failure screenshots.
+
+    ./mvnw test -Dsuite=suites/controls.xml                         (live sites, local browser)
+    ./mvnw test -Dsuite=suites/controls.xml -Dcontrols.site=local   (local copies, no internet)
+    ./mvnw test -Dsuite=suites/controls.xml -Dlocal.browser=firefox -Dheadless=true
+    LT_USERNAME=... LT_ACCESS_KEY=... ./mvnw test -Dsuite=suites/controls.xml   (on LambdaTest, live sites)
+-->
+<suite name="Every common control" parallel="classes" thread-count="3">
+  <listeners>
+    <listener class-name="io.github.logeshlodi.lambdatest.lesson05_listeners_retry.CloudStatusListener"/>
+  </listeners>
+
+  <test name="Controls on Chrome">
+    <parameter name="browser" value="Chrome"/>
+    <parameter name="version" value="latest"/>
+    <parameter name="platform" value="Windows 11"/>
+    <classes>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.AlertsAndModalsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.BasicAuthAndCookiesTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.CheckboxesRadiosTextAreasTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.DatePickerTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.DropdownsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.DynamicElementsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.FileUploadAndDownloadTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.FramesTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.GeolocationTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.KeyboardTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.LinksAndImagesTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.MouseActionsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.ScreenshotsAndTooltipsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.ScrollTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.ShadowDomTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.SliderTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.TextInputsTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.WebTablesTest"/>
+      <class name="io.github.logeshlodi.lambdatest.lesson07_controls.WindowsAndTabsTest"/>
+    </classes>
+  </test>
+</suite>
