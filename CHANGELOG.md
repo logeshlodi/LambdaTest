@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Lesson 7: every common control (December 2026)
+- `lesson07_controls` and `suites/controls.xml`: 19 test classes (38 tests), one per common web control, on
+  live practice sites (the-internet, selenium.dev's test pages, jQuery UI's demos, LetCode) by default and on
+  local copies with `-Dcontrols.site=local` (`support.ControlsSite`). The browser jobs run the copies on Chrome,
+  Firefox and Edge; the live job runs the live pages and counts 38 of 38; the LambdaTest job runs them on the
+  cloud grid when the `LT_*` secrets are set.
+
 ### Playwright on the same cloud (December 2026)
 - Lesson 6, `lesson06_playwright/PlaywrightSimpleFormTest`: the Simple Form checks with Playwright for Java 1.66.1.
   With `LT_USERNAME` and `LT_ACCESS_KEY` set it connects to LambdaTest (`wss://cdp.lambdatest.com/playwright`) and

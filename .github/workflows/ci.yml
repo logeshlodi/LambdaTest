@@ -117,6 +117,13 @@ jobs:
           if-no-files-found: ignore
       - name: Run suites/lessons.xml (lessons 2 to 5, three tests at a time)
         run: ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+      - name: Run suites/controls.xml (lesson 7, every common control, local copies)
+        if: always()
+        run: |
+          status=0
+          ./mvnw -B -ntp verify -Dsuite=suites/controls.xml -Dcontrols.site=local -Dheadless=true -Dlocal.browser=${{ matrix.browser }} || status=$?
+          grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
+          exit $status
       - name: Upload lesson reports and failure screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -168,8 +175,10 @@ jobs:
     #     of a session, and this script visits four pages in one browser, so on the playground it
     #     was skipped on every run (Dec 2026). On LambdaTest it still runs on the live playground.
     #   suites/lessons.xml: lessons 2 to 5 on the live playground (one or two pages per browser).
-    # The last step fails the job unless all 4 + 13 tests ran and passed (none skipped).
-    name: suites/certification.xml and suites/lessons.xml on live sites (non-blocking)
+    #   suites/controls.xml: lesson 7, every common control, on the-internet.herokuapp.com,
+    #     selenium.dev's test pages, jQuery UI's demos and LetCode (-Dcontrols.site=live).
+    # The last step fails the job unless all 4 + 13 + 38 tests ran and passed (none skipped).
+    name: suites/certification.xml, lessons.xml and controls.xml on live sites (non-blocking)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -193,11 +202,18 @@ jobs:
           ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/ || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/lessons-live.xml" || true
           exit $status
+      - name: Run suites/controls.xml (lesson 7) on the live practice sites
+        if: always()
+        run: |
+          status=0
+          ./mvnw -B -ntp verify -Dsuite=suites/controls.xml -Dcontrols.site=live -Dheadless=true || status=$?
+          cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/controls-live.xml" || true
+          exit $status
       - name: Check that every live test ran and passed (none skipped by a bot check)
         if: always()
         run: |
           ok=true
-          for pair in "testng-live.xml 4" "lessons-live.xml 13"; do
+          for pair in "testng-live.xml 4" "lessons-live.xml 13" "controls-live.xml 38"; do
             set -- $pair
             line=$(grep -o '<testng-results[^>]*>' "$RUNNER_TEMP/$1" 2>/dev/null || echo "no results")
             echo "$1: $line"
@@ -231,3 +247,10 @@ jobs:
             exit 0
           fi
           ./mvnw -B -ntp verify
+      - name: Run suites/controls.xml (lesson 7) on LambdaTest, live practice sites
+        run: |
+          if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
+            echo "skipped: needs the LT_USERNAME and LT_ACCESS_KEY repository secrets"
+            exit 0
+          fi
+          ./mvnw -B -ntp verify -Dsuite=suites/controls.xml
