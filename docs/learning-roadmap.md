@@ -25,6 +25,7 @@ Run a lesson from the IDE (right-click, Run as TestNG test) or with Maven.
 | 16 | Selenium Grid in Docker | `docker-compose.yml` | `docker compose up -d`, `-Dgrid.url=...` |
 | 17 | Cloud execution on LambdaTest | `LT_USERNAME`, `LT_ACCESS_KEY` | `./mvnw test` with both set |
 | 18 | LambdaTest Tunnel (local pages on the cloud) | `-Dlt.tunnel=true` | [tunnel](setup-and-troubleshooting.md#lambdatest-tunnel) |
+| 18b | Playwright for Java on the same cloud | `driver/PlaywrightCloudEndpoint`, `lesson06_playwright/PlaywrightSimpleFormTest` | `./mvnw test -Dsuite=suites/playwright.xml` |
 | 19 | Test isolation and a local test site | `support/PracticeSite`, `practice-site/` | `offline/PracticeSiteTest` |
 | 20 | CI/CD | `.github/workflows/ci.yml` | every push |
 | 21 | Interview questions | [interview prep](interview-prep.md) | |
@@ -44,7 +45,8 @@ Run a lesson from the IDE (right-click, Run as TestNG test) or with Maven.
    your machine?
 7. **Grid:** start the Grid, open `http://localhost:4444/ui` and watch the sessions while
    `suites/lessons.xml` runs with `-Dgrid.url=http://localhost:4444`.
-8. **Cloud:** with a free LambdaTest account, run `suites/certification.xml` and compare the four sessions on
+8. **Playwright (lesson 6):** run `suites/playwright.xml` locally, then compare `PlaywrightSimpleFormTest` with `PlaygroundScriptTest`: where did the waits go? With LambdaTest keys set, run it again and find the session on the dashboard.
+9. **Cloud:** with a free LambdaTest account, run `suites/certification.xml` and compare the four sessions on
    the dashboard: video, screenshots, network log.
 
 ## What to learn next

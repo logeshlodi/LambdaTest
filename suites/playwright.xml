@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Lesson 6: the Simple Form checks with Playwright for Java. With LT_USERNAME and LT_ACCESS_KEY set they
+  run on LambdaTest against the live playground; without them, on a local headless Chromium against the
+  local copy of the page.
+
+    ./mvnw test -Dsuite=suites/playwright.xml
+-->
+<suite name="Playwright on the same cloud">
+  <test name="Lesson 6">
+    <classes>
+      <class name="io.github.logeshlodi.lambdatest.lesson06_playwright.PlaywrightSimpleFormTest"/>
+    </classes>
+  </test>
+</suite>

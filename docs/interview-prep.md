@@ -109,6 +109,13 @@ in this repo. Read the answer, then find the line in the code that shows it.
   console log, the browser version, time zone and screen size of the VM, network latency (explicit
   waits), and whether the page differs by region.
 
+### Playwright on a cloud grid (lesson 6)
+
+- *How does Playwright reach a cloud browser?* `BrowserType.connect(wss://...)`: one WebSocket, with the capabilities as URL-encoded JSON in the address. Selenium sends them in a "new session" HTTP request instead.
+- *Where do the vendor settings go?* Under `LT:Options`, the same as Selenium; credentials come from `LT_USERNAME` and `LT_ACCESS_KEY`. The address holds the key, so never log it (`PlaywrightCloudEndpoint.toString()` hides it).
+- *How do you mark the result on the dashboard?* With a `lambdatest_action` `setTestStatus` call through `page.evaluate`, the Playwright twin of `lambda-status` in Selenium.
+- *Why fewer waits than in lesson 1?* Playwright locators and `assertThat` wait and retry by themselves until a timeout.
+
 ## 6. Selenium Grid
 
 **Beginner**
