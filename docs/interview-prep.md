@@ -3,6 +3,64 @@
 Questions grouped by topic, from beginner to advanced, with short answers that point to the code
 in this repo. Read the answer, then find the line in the code that shows it.
 
+## How to explain this repo in an interview
+
+**Two-minute answer**
+
+"This repo started as my LambdaTest Selenium 101 certification assignment: one TestNG test that ran three
+playground scenarios on four cloud browsers. I modernized it in December 2026 without dropping the assignment.
+It runs on Java 25 (21 also works), Selenium 4.55.0, TestNG 7.13.0, AssertJ 3.27.7 and the Maven 3.10.3 wrapper,
+and lesson 6 adds Playwright for Java 1.66.1. Lesson 1 is the original test, fixed. Lessons 2 to 5 refactor it
+into page objects, waits and assertions, data-driven tests, and listeners with retries. Lesson 7 has a test for
+every common web control. The key idea is that one suite runs unchanged on a local browser, a Selenium Grid in
+Docker, or the LambdaTest cloud. `./mvnw test` runs `suites/certification.xml` on local Chrome. GitHub Actions runs
+it on Chrome, Firefox and Edge on Ubuntu and Windows, on a Grid, and on live sites. The LambdaTest job runs only
+when the repository secrets are set. It shows I can build a small framework that keeps credentials out of the code."
+
+**Design choices and why**
+
+- **`driver/ExecutionTarget` picks where the browser runs.** LambdaTest when `LT_USERNAME` and `LT_ACCESS_KEY`
+  are set, a Grid when `grid.url` is set, otherwise local. Trade-off: the target is implicit, so `-Dtarget=` can
+  force one, and it fails fast when the setting it needs is missing.
+- **`config/LambdaTestCredentials` reads the environment only, and its `toString()` hides the key.** The original
+  test class had the key hard-coded; it was moved to environment variables and CI secrets.
+- **`support/DriverContext` keeps the driver in a `ThreadLocal`.** `suites/certification.xml` runs four tests in
+  parallel without sharing a browser. Trade-off: the thread must clean up, which `BaseTest` does.
+- **`support/PracticeSite` serves a local copy of the playground pages.** CI does not depend on someone else's
+  site. Trade-off: the copy is a stand-in, so a weekly live job checks the real pages.
+- **`driver/LiveSiteCheck` skips a test on a bot-check page.** It never tries to get past it, and the live job
+  fails if anything was skipped, so a skip cannot hide.
+- **`lesson05_listeners_retry/CloudStatusListener`** reports passed or failed to LambdaTest with `lambda-status`,
+  so the dashboard matches TestNG.
+
+**One problem I solved**
+
+- **Situation:** the live job skipped all four `suites/certification.xml` runs: the playground showed CI
+  browsers a Cloudflare bot check from the second page of a session.
+- **Task:** get a real live check without working around the bot check.
+- **Action:** I added `-Dscript.site=demoqa`, which runs lesson 1's three scenarios on demoqa.com's similar pages,
+  kept lessons 2 to 5 (one page each) on the playground, and made the job fail unless every live test passed.
+- **Result:** 4 of 4 and 12 of 12 passed with none skipped (`docs/modernization-report.md`).
+
+**Follow-up questions to expect**
+
+- *How do you run the same test on a cloud grid?* The W3C `LT:Options` capabilities come from
+  `LambdaTestOptionsFactory`, and `DriverFactory` builds a `RemoteWebDriver` for the hub.
+- *How would you test local pages on the cloud?* Start the LambdaTest Tunnel and add `-Dlt.tunnel=true`
+  (`docs/setup-and-troubleshooting.md`).
+- *When is a retry acceptable?* Only for known flaky causes, with a limit. `RetryOnceAnalyzer` retries up to
+  `retry.count` times, default 1.
+- *PageFactory or `By` locators?* `SimpleFormPage` uses `By`; `SimpleFormFactoryPage` brings back the original
+  `@FindBy` style with explicit waits, to compare.
+- *Selenium or Playwright?* `lesson06_playwright/PlaywrightSimpleFormTest` runs the same Simple Form checks,
+  locally or on LambdaTest.
+
+**If they ask what you would improve**
+
+- Add the `LT_USERNAME` and `LT_ACCESS_KEY` repository secrets and run the cloud job once.
+- Allure reports, and data-driven rows read from CSV.
+- Selenium BiDi examples for console and network logs.
+
 ## 1. Selenium WebDriver basics
 
 **Beginner**

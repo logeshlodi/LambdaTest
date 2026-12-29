@@ -42,6 +42,10 @@
 - CI, the pom, README, docs and Javadoc point at the new names. The repository URL stays the same until the
   repository itself is renamed. CI runs the same tests.
 
+### Interview notes (December 29, 2026)
+
+- Added "How to explain this repo in an interview" to `docs/interview-prep.md`: a two-minute answer, design choices and their trade-offs (including credentials kept in environment variables), one problem solved (the live job skipped by a bot check), follow-up questions and what to improve next. The README links it.
+
 ## 2026-12 modernization
 
 ### Live sites
