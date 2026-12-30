@@ -156,6 +156,7 @@ Defaults are in `src/main/resources/config.properties`. Any key can be overridde
 
 - [Learning roadmap](docs/learning-roadmap.md): the lessons in order, with exercises.
 - [Interview preparation](docs/interview-prep.md): questions from beginner to advanced, real scenarios and common mistakes.
+- [How to explain this repo in an interview](docs/interview-prep.md#how-to-explain-this-repo-in-an-interview): a two-minute answer, design choices, one problem solved, follow-up questions and what to improve.
 - [Framework design](docs/framework-design.md): why each pattern is used, and when not to use it.
 - [Setup and troubleshooting](docs/setup-and-troubleshooting.md): IDEs, Docker, LambdaTest, the tunnel, common errors.
 - [Modernization report](docs/modernization-report.md): what changed in December 2026 and why, with validation results.
