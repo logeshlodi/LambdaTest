@@ -61,6 +61,25 @@ when the repository secrets are set. It shows I can build a small framework that
 - Allure reports, and data-driven rows read from CSV.
 - Selenium BiDi examples for console and network logs.
 
+## 0. The worked example: a live cricket scoreboard
+
+**Beginner**
+- *Walk me through one test you wrote.* "On a live cricket scoreboard page, I click 'Bowl next ball', wait
+  until the overs change instead of sleeping, then check the score, the commentary and the batter's runs on
+  the batting card. The locators live in a page object, `ScoreboardPage`, so the test reads in cricket terms."
+  (`lesson00_cricket_worked_example/CricketScoreboardTest`)
+- *Why is the strike rate tested without a browser?* It is a calculation, not something only a browser can
+  show. A plain TestNG test checks it in milliseconds, with the same CSV rows as the browser test, read by a
+  `@DataProvider` (`StrikeRateTest`, `CricketData`).
+
+**Intermediate**
+- *How does the same test run on a laptop, a Grid and LambdaTest?* It extends `BaseTest` and never starts a
+  browser itself. `DriverFactory` asks `ExecutionTarget`, which reads `-Dgrid.url` and the `LT_` environment
+  variables. The page is served on this machine, so on LambdaTest it needs the tunnel; without
+  `-Dlt.tunnel=true` the class is skipped in `@BeforeClass` with a reason, before any cloud minutes are used.
+- *What would you test at the edges?* 0 runs off 0 balls (no division by zero), negative runs (refused),
+  strike rotation on an odd number of runs and at the end of an over, and the button disabled after six balls.
+
 ## 1. Selenium WebDriver basics
 
 **Beginner**

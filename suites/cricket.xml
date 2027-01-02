@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  The beginner kit's worked example: a live cricket scoreboard (practice-site/cricket-scoreboard.html).
+  Read it with docs/learning/worked-example-cricket.md. 18 tests: 8 with no browser, 10 in a browser.
+  parallel="methods": three test methods at a time, each with its own browser (support/DriverContext).
+  The listener marks LambdaTest sessions passed or failed and saves failure screenshots.
+
+    ./mvnw test -Dsuite=suites/cricket.xml                                  (local Chrome, watch it)
+    ./mvnw test -Dsuite=suites/cricket.xml -Dheadless=true -Dlocal.browser=firefox
+    ./mvnw test -Dsuite=suites/cricket.xml -Dgrid.url=http://localhost:4444 (on the Docker Grid)
+    ./mvnw test -Dtest=StrikeRateTest                                       (step 1 only, no browser)
+
+  On LambdaTest (LT_USERNAME and LT_ACCESS_KEY set) the browser steps need the tunnel, because the page
+  is served on this machine: start the tunnel and add -Dlt.tunnel=true. Without it they are skipped.
+-->
+<suite name="Cricket worked example" parallel="methods" thread-count="3" data-provider-thread-count="1">
+  <listeners>
+    <listener class-name="io.github.logeshlodi.lambdatest.lesson05_listeners_retry.CloudStatusListener"/>
+  </listeners>
+
+  <test name="Step 1: strike rate (no browser)">
+    <classes>
+      <class name="io.github.logeshlodi.lambdatest.lesson00_cricket_worked_example.StrikeRateTest"/>
+    </classes>
+  </test>
+
+  <test name="Steps 2 to 6: the scoreboard on Chrome">
+    <parameter name="browser" value="Chrome"/>
+    <parameter name="version" value="latest"/>
+    <parameter name="platform" value="Windows 11"/>
+    <classes>
+      <class name="io.github.logeshlodi.lambdatest.lesson00_cricket_worked_example.CricketScoreboardTest"/>
+    </classes>
+  </test>
+</suite>
