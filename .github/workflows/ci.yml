@@ -34,6 +34,14 @@ jobs:
           java-version: '25'
           cache: maven
       - run: ./mvnw -B -ntp verify -Dsuite=suites/offline.xml
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "Tests in suites/offline.xml" target/surefire-reports/TEST-TestSuite.xml
+      - name: Worked example, step 1 (strike rate, no browser)
+        run: ./mvnw -B -ntp verify -Dtest=StrikeRateTest
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "Tests in StrikeRateTest" 'target/surefire-reports/TEST-*StrikeRateTest.xml'
 
   playwright:
     # Lesson 6 with Playwright for Java on its own headless Chromium against the local practice pages.
@@ -51,6 +59,9 @@ jobs:
       - name: Download Chromium and the system libraries it needs
         run: ./mvnw -B -ntp -q test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI "-Dexec.args=install --with-deps chromium"
       - run: ./mvnw -B -ntp test -Dsuite=suites/playwright.xml
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "Tests in suites/playwright.xml" target/surefire-reports/TEST-TestSuite.xml
       - name: Check that both tests ran and passed
         run: grep -q 'total="2" passed="2"' target/surefire-reports/testng-results.xml
 
@@ -102,6 +113,9 @@ jobs:
           done
       - name: Run suites/certification.xml (headless ${{ matrix.browser }})
         run: ./mvnw -B -ntp verify -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/certification.xml on ${{ matrix.browser }}, ${{ matrix.os }}" target/surefire-reports/TEST-TestSuite.xml
       - name: Check that all four tests ran and passed
         run: |
           results=target/surefire-reports/testng-results.xml
@@ -117,6 +131,9 @@ jobs:
           if-no-files-found: ignore
       - name: Run suites/lessons.xml (lessons 2 to 5, three tests at a time)
         run: ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/lessons.xml on ${{ matrix.browser }}, ${{ matrix.os }}" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/controls.xml (lesson 7, every common control, local copies)
         if: always()
         run: |
@@ -124,6 +141,19 @@ jobs:
           ./mvnw -B -ntp verify -Dsuite=suites/controls.xml -Dcontrols.site=local -Dheadless=true -Dlocal.browser=${{ matrix.browser }} || status=$?
           grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml || true
           exit $status
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/controls.xml on ${{ matrix.browser }}, ${{ matrix.os }}" target/surefire-reports/TEST-TestSuite.xml
+      - name: Run suites/cricket.xml (the beginner kit's cricket worked example, local page)
+        if: always()
+        run: |
+          ./mvnw -B -ntp verify -Dsuite=suites/cricket.xml -Dheadless=true -Dlocal.browser=${{ matrix.browser }}
+          results=target/surefire-reports/testng-results.xml
+          grep -o '<testng-results[^>]*>' "$results"
+          grep -Eq '<testng-results[^>]*passed="18"' "$results" || { echo "Expected all 18 worked-example tests to pass"; exit 1; }
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/cricket.xml on ${{ matrix.browser }}, ${{ matrix.os }}" target/surefire-reports/TEST-TestSuite.xml
       - name: Upload lesson reports and failure screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -159,10 +189,24 @@ jobs:
           docker compose logs; exit 1
       - name: Run suites/certification.xml on the Grid (Chrome)
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/certification.xml on the Grid (Chrome)" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/certification.xml on the Grid (Firefox)
         run: ./mvnw -B -ntp verify -Dgrid.url=http://localhost:4444 -Dlocal.browser=firefox
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/certification.xml on the Grid (Firefox)" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/lessons.xml on the Grid (Chrome)
         run: ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/lessons.xml on the Grid (Chrome)" target/surefire-reports/TEST-TestSuite.xml
+      - name: Run suites/cricket.xml on the Grid (Chrome), the same worked example on a remote browser
+        run: ./mvnw -B -ntp verify -Dsuite=suites/cricket.xml -Dgrid.url=http://localhost:4444 -Dlocal.browser=chrome
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/cricket.xml on the Grid (Chrome)" target/surefire-reports/TEST-TestSuite.xml
       - name: Stop the Grid
         if: always()
         run: docker compose down
@@ -195,6 +239,9 @@ jobs:
           ./mvnw -B -ntp verify -Dheadless=true -Dscript.site=demoqa || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/testng-live.xml" || true
           exit $status
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/certification.xml on demoqa.com" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/lessons.xml against the live playground
         if: always()
         run: |
@@ -202,6 +249,9 @@ jobs:
           ./mvnw -B -ntp verify -Dsuite=suites/lessons.xml -Dheadless=true -Dapp.url=https://www.lambdatest.com/selenium-playground/ || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/lessons-live.xml" || true
           exit $status
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/lessons.xml on the live playground" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/controls.xml (lesson 7) on the live practice sites
         if: always()
         run: |
@@ -209,6 +259,9 @@ jobs:
           ./mvnw -B -ntp verify -Dsuite=suites/controls.xml -Dcontrols.site=live -Dheadless=true || status=$?
           cp target/surefire-reports/testng-results.xml "$RUNNER_TEMP/controls-live.xml" || true
           exit $status
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/controls.xml on the live practice sites" target/surefire-reports/TEST-TestSuite.xml
       - name: Check that every live test ran and passed (none skipped by a bot check)
         if: always()
         run: |
@@ -247,6 +300,9 @@ jobs:
             exit 0
           fi
           ./mvnw -B -ntp verify
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/certification.xml on LambdaTest" target/surefire-reports/TEST-TestSuite.xml
       - name: Run suites/controls.xml (lesson 7) on LambdaTest, live practice sites
         run: |
           if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
@@ -254,3 +310,6 @@ jobs:
             exit 0
           fi
           ./mvnw -B -ntp verify -Dsuite=suites/controls.xml
+      - name: Test summary on the run's page
+        if: always()
+        run: python3 .github/scripts/test-summary.py "suites/controls.xml on LambdaTest" target/surefire-reports/TEST-TestSuite.xml
