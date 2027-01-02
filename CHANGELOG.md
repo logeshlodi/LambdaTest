@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Beginner kit (January 2027)
+- The same layout as in the other learning repositories. `docs/learning/`: [start here](docs/learning/start-here.md),
+  a [learning order](docs/learning/README.md) with Read, Run, Try and Check for each step, chapters 0 to 5 in plain
+  English with a cricket comparison for every idea, a [chapter template](docs/learning/chapter-template.md) and a
+  [glossary](docs/learning/glossary.md).
+- A worked example on a live cricket scoreboard: the practice page `practice-site/cricket-scoreboard.html`, the test
+  data `data/cricket-batters.csv`, the page object `pages/ScoreboardPage`, and `lesson00_cricket_worked_example`
+  (`StrikeRateTest` with no browser, 8 tests, and `CricketScoreboardTest` in a browser, 10 tests) in
+  `suites/cricket.xml`. It runs locally, on the Grid, and on LambdaTest through the tunnel (skipped with a reason
+  without it). Teams and players are made up.
+- [Cheat sheet](docs/cheat-sheet.md), [architecture](docs/architecture.md) with three Mermaid diagrams, and an
+  [enhancement plan](docs/enhancement-plan.md).
+- CI: the offline job also runs `StrikeRateTest`; the browser and Grid jobs run `suites/cricket.xml`; new
+  `docs.yml` (links and anchors, Markdown rules, Mermaid diagrams, actionlint) and `security.yml` (CodeQL for Java
+  and the workflows, gitleaks on each change's commits, dependency review); a test summary after every test step.
+
 ### Lesson 7: every common control (December 2026)
 - `lesson07_controls` and `suites/controls.xml`: 19 test classes (38 tests), one per common web control, on
   live practice sites (the-internet, selenium.dev's test pages, jQuery UI's demos, LetCode) by default and on

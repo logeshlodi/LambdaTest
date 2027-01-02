@@ -3,9 +3,14 @@
 Work through the lessons in order. Each one runs on its own, and each builds on the one before.
 Run a lesson from the IDE (right-click, Run as TestNG test) or with Maven.
 
+Brand new to testing? Do the [beginner kit](learning/start-here.md) first: [chapter 0](learning/00-start-from-zero.md)
+and the [cricket scoreboard worked example](learning/worked-example-cricket.md) (`lesson00_cricket_worked_example`).
+The steps below are grouped into five plain-English chapters in [docs/learning](learning/README.md).
+
 | Step | Topic | Where | Run |
 |---|---|---|---|
 | 0 | Install and set up | [setup](setup-and-troubleshooting.md) | `./mvnw -v` |
+| 0b | Worked example: a live cricket scoreboard ([guide](learning/worked-example-cricket.md)) | `lesson00_cricket_worked_example`, `pages/ScoreboardPage` | `./mvnw test -Dsuite=suites/cricket.xml` |
 | 1 | Project setup, the Maven build, suites | `pom.xml`, `suites/certification.xml`, `suites/offline.xml` | `./mvnw test -Dsuite=suites/offline.xml` |
 | 2 | Settings and secrets | `config/FrameworkConfig`, `config/LambdaTestCredentials` | `offline/FrameworkConfigTest` |
 | 3 | Starting a browser: local, Grid, cloud | `driver/DriverFactory`, `ExecutionTarget`, `BrowserOptionsFactory` | `offline/ExecutionTargetTest` |
